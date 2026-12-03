@@ -1,7 +1,6 @@
 # Spec — Etapa 4: Função
 
-> Status: **pronta para execução**. Decisões: seções 6 e 7 do documento de decisões + grupos 2 e 3.
-> O item 8 do grupo 3 (tipos das funções padrão e unicidade ignorando maiúsculas e espaços) **aguarda confirmação**.
+> Status: **pronta para execução**. Decisões: seções 6 e 7 do documento de decisões + grupos 2 e 3 (aprovados em 03/12/2026).
 > Branch: `etapa-4/funcao` · Depende da etapa 3.
 
 ## Objetivo
