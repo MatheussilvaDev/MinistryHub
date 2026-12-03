@@ -101,7 +101,7 @@ Na raiz, com: objetivo do projeto, stack, estrutura de pacotes, convenções de 
 
 ### 10. README (mínimo)
 
-Como subir o banco, rodar a aplicação e os testes. A versão completa vem na etapa 6.
+Como subir o banco, rodar a aplicação e os testes. A versão completa vem na etapa 8.
 
 ## Critérios de aceite
 
