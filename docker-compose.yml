@@ -1,0 +1,27 @@
+services:
+  spring:
+    container_name: ministryhub-app
+    build: .
+
+    depends_on:
+      - postgresql
+
+    ports:
+      - "8080:8080"
+
+  postgresql:
+    container_name: ministryhub-postgresql
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ministryhub
+
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  "postgres_data":
