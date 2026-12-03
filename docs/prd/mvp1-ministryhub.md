@@ -1,7 +1,7 @@
 # PRD — MinistryHub, MVP 1
 
 > Status: **rascunho vivo**. Atualizado em 03/12/2026 conforme as decisões fecham.
-> Fonte das decisões: `docs/decisoes.md` (a publicar). Cada etapa de execução tem sua spec em `docs/specs/`.
+> Fonte das decisões: [`docs/decisoes.md`](../decisoes.md). Cada etapa de execução tem sua spec em `docs/specs/`.
 
 ## 1. Problema
 
@@ -20,21 +20,28 @@ O projeto também é **portfólio para vagas Java**: o código, os testes e as d
 1. Cadastrar ministérios e manter os dados de cada um isolados dos demais.
 2. Cadastrar as funções de cada ministério (vozes, instrumentos, outras).
 3. Cadastrar ministeriados com suas funções, marcando em cada função se a pessoa é `SERVO` ou está em `PREPARACAO`.
-4. Montar escalas com o repertório do dia e permitir que o escalado confirme presença. *(especificação a fazer)*
-5. Manter o repertório do ministério. *(campos finais a definir)*
-6. Login e perfis (`COORDENADOR`, `MINISTERIADO`) por ministério. *(especificação a fazer)*
+4. Manter o repertório do ministério: músicas, momentos litúrgicos, tom original e tom por vocalista, links de cifra e referência.
+5. Montar escalas com o repertório do dia, avisar conflitos e lacunas, e registrar a confirmação de presença.
+6. Ter uma interface web (Angular, repositório separado) para o coordenador usar o sistema.
 
-### Fora do MVP 1
+**O MVP 1 não tem login** (decisão de 03/12/2026). Até lá, quem usa o sistema é o coordenador, identificando o ministério pelo cabeçalho `X-Ministerio-Id`, e é ele quem registra a confirmação de presença de cada escalado.
 
-- MinistryAudio (separação de faixas, transposição): é o MVP 2, serviço separado.
-- Agenda com link `.ics`, upload aberto a todos, geração de 2ª e 3ª voz, app mobile.
+### Fora do MVP 1 (próximos passos, nesta ordem de prioridade)
+
+- **Login e perfis** (`COORDENADOR`, `MINISTERIADO` por ministério): Spring Security com JWT próprio (access token de 15 min, refresh token em cookie httpOnly); o tenant passa a vir do token.
+- **Convite do ministeriado** por e-mail com link para definir a senha (Mailpit local, serviço gratuito em produção).
+- Confirmação de presença pelo próprio escalado (por link ou pelo app), usando a `confirmacaoOrigem` já prevista no modelo.
+- Agenda com link `.ics`.
+- MinistryAudio (MVP 2): separação de faixas, transposição, velocidade, ligado ao repertório.
+- Upload aberto a todos, geração de 2ª e 3ª voz, app mobile (PWA primeiro).
+- Escolha de hospedagem, antes do primeiro deploy.
 
 ## 3. Personas
 
-| Persona | O que precisa |
+| Persona | O que precisa no MVP 1 |
 |---|---|
-| **Coordenador** | Cadastrar e manter ministeriados e funções, montar escalas, ver quem confirmou. |
-| **Ministeriado** | Ver as próprias escalas, confirmar presença, consultar o repertório. |
+| **Coordenador** | Cadastrar ministeriados, funções e repertório; montar e publicar escalas; registrar quem confirmou. |
+| **Ministeriado** | No MVP 1, recebe a escala pelo coordenador (fora do sistema). Acesso próprio vem com o login. |
 | **Avaliador de portfólio** | Ler o código e entender as decisões rapidamente. |
 
 ## 4. Escopo por entrega
@@ -48,10 +55,10 @@ A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisã
 | 3 | `Ministerio` | [etapa-3-ministerio](../specs/etapa-3-ministerio.md) | Pronta |
 | 4 | `Funcao` | [etapa-4-funcao](../specs/etapa-4-funcao.md) | Pronta |
 | 5 | `Pessoa`, `Ministeriado`, `MinisteriadoFuncao` | [etapa-5-ministeriado](../specs/etapa-5-ministeriado.md) | Pronta |
-| 6 | Documentação (README, ADRs, Swagger) | [etapa-6-documentacao](../specs/etapa-6-documentacao.md) | Pronta |
-| — | Login e perfis | a escrever | Pendente |
-| — | Escala e confirmação de presença | a escrever | Pendente |
-| — | Repertório | a escrever | Pendente |
+| 6 | Repertório | [etapa-6-repertorio](../specs/etapa-6-repertorio.md) | Pronta |
+| 7 | Escala e confirmação de presença | [etapa-7-escala](../specs/etapa-7-escala.md) | Pronta |
+| 8 | Documentação (README, ADRs, Swagger) | [etapa-8-documentacao](../specs/etapa-8-documentacao.md) | Pronta |
+| 9 | Frontend Angular (repositório separado) | a escrever | Pendente |
 
 ## 5. Requisitos não funcionais
 
@@ -61,21 +68,21 @@ A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisã
 - **Banco versionado**: Flyway; `ddl-auto` em `validate`.
 - **Testes**: unitários das regras de negócio e integração com Testcontainers (PostgreSQL real). O CI roda `mvn verify` em todo PR.
 - **LGPD**: guardar só os dados necessários (sem telefone); apagar a `Pessoa` quando ela não tiver mais nenhum vínculo.
+- **Sem autenticação no MVP 1**: a API não deve ficar exposta na internet sem proteção na frente (ex.: autenticação básica no proxy) até o login existir.
 - **Legibilidade**: sem Lombok e sem MapStruct; entidades com construtores e métodos de negócio; DTOs como records.
 
 ## 6. Stack
 
-Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spring Web MVC, Spring Data JPA, Bean Validation, PostgreSQL 17, Flyway, springdoc-openapi, JUnit 5, AssertJ, Mockito, Testcontainers, Docker Compose, GitHub Actions.
+Backend: Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spring Web MVC, Spring Data JPA, Bean Validation, PostgreSQL 17, Flyway, springdoc-openapi, JUnit 5, AssertJ, Mockito, Testcontainers, Docker Compose, GitHub Actions. Frontend: Angular (repositório separado).
 
 ## 7. Métricas de sucesso
 
-- O Ministério Maranathá cadastra todos os seus ministeriados e funções no sistema.
-- Escalas montadas no sistema em vez de planilha (após a etapa de Escala).
+- O Ministério Maranathá cadastra todos os seus ministeriados, funções e repertório no sistema.
+- Escalas do Maranathá montadas no sistema em vez de planilha.
 - `mvn verify` verde no CI em todos os PRs; teste de isolamento presente em toda entidade por ministério.
 
 ## 8. Questões em aberto
 
-- Login: JWT ou sessão; fluxo de convite do ministeriado.
-- Escala: modelo (evento, data, funções necessárias, escalados), conflitos de horário, aviso de função só com `PREPARACAO`.
-- Repertório: campos finais (tom por vocalista, momento litúrgico, link de cifra, histórico).
-- Agenda: confirmar abordagem `.ics`.
+- Frontend: escopo das telas e spec (depois da etapa 8).
+- Hospedagem: decidir antes do primeiro deploy.
+- Agenda: abordagem `.ics` confirmada, detalhes depois do MVP 1.

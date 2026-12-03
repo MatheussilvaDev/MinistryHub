@@ -1,7 +1,7 @@
-# Spec — Etapa 6: Documentação
+# Spec — Etapa 8: Documentação
 
-> Status: **pronta para execução** (depois da etapa 5).
-> Branch: `etapa-6/documentacao`.
+> Status: **pronta para execução** (depois da etapa 7, fechando o backend do MVP 1).
+> Branch: `etapa-8/documentacao`.
 
 ## Objetivo
 
@@ -13,7 +13,8 @@ Deixar o repositório pronto para ser lido por quem avalia o portfólio em pouco
    - O que é o MinistryHub, para quem e o estado atual (MVP 1 em andamento).
    - Diagrama do modelo de dados (Mermaid `erDiagram`) e da estrutura de módulos.
    - Como rodar: requisitos, `.env`, `docker compose`, `./mvnw spring-boot:run`, `./mvnw verify`.
-   - Exemplos de chamadas (`curl`) do fluxo: criar ministério → listar funções padrão → cadastrar ministeriado.
+   - Exemplos de chamadas (`curl`) do fluxo: criar ministério → listar funções padrão → cadastrar ministeriado → cadastrar música → montar e publicar escala → registrar confirmação.
+   - Aviso claro: até o login (pós-MVP 1), a API não tem autenticação e não deve ser exposta na internet sem proteção na frente.
    - Decisões principais em uma linha cada, com link para os ADRs.
    - Badge do CI.
 2. **ADRs** em `docs/adr/` (formato: contexto, decisão, alternativas, consequências). Conferir e completar:
@@ -25,6 +26,8 @@ Deixar o repositório pronto para ser lido por quem avalia o portfólio em pouco
    - 0006 Exclusão calculada na hora (sem `can_delete`)
    - 0007 Sem Lombok e sem MapStruct
    - 0008 Spring Boot 4.1
+   - 0009 Repertório sem letras (só links) e tom por vocalista
+   - 0010 Escala: confirmação registrada pelo coordenador até o login; conflito entre ministérios sem expor o outro ministério
 3. **OpenAPI**: descrições nos endpoints e schemas (`@Operation`, `@Schema`), o cabeçalho `X-Ministerio-Id` documentado como parâmetro global das rotas por ministério, exemplos de erro `ProblemDetail`.
 4. **Coleção de requisições**: arquivo `.http` (IntelliJ/VS Code) em `docs/http/`.
 5. `CLAUDE.md` revisado com o que mudou nas etapas.
