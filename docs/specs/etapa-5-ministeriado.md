@@ -1,6 +1,6 @@
 # Spec — Etapa 5: Pessoa, Ministeriado e funções do ministeriado
 
-> Status: **aguarda confirmação do grupo 3** (itens marcados com ⏳). O resto vem de decisões já fechadas (seções 6 e 7 do documento de decisões).
+> Status: **pronta para execução**. Decisões: seções 6 e 7 do documento de decisões + grupo 3 (aprovado em 03/12/2026).
 > Branch: `etapa-5/ministeriado` · Depende da etapa 4.
 
 ## Objetivo
@@ -31,27 +31,27 @@ Métodos de domínio em `Ministeriado`: `criar(pessoa, dataEntrada, observacoes,
 3. Ministeriado vinculado a alguma escala não pode ser excluído (409). A verificação é feita na hora pela porta `VinculoEscalaVerificador`, que **por enquanto tem implementação que retorna `false`**. A listagem e o detalhe devolvem o campo calculado `podeExcluir`.
 4. Só o coordenador do ministério cria, edita e inativa (aplicado quando houver login; nada a fazer nesta etapa).
 
-### Propostas no documento, confirmadas por padrão salvo objeção
+### Confirmadas no grupo 3 (antes Propostas)
 
 5. **E-mail normalizado** (`strip` + minúsculas, `Locale.ROOT`) antes de validar, salvar e buscar.
-6. **Reaproveitamento por e-mail**: no cadastro, se já existir `Pessoa` com o e-mail, o ministeriado é ligado a ela; senão, uma nova `Pessoa` é criada.
+6. **Reaproveitamento por e-mail** (é assim que se sabe se a pessoa já existe: pelo e-mail normalizado, que é único): no cadastro, se já existir `Pessoa` com o e-mail, o ministeriado é ligado a ela; senão, uma nova `Pessoa` é criada.
 7. Pessoa que **já é ministeriado do mesmo ministério** → **409** "Esta pessoa já é ministeriado deste ministério."
 8. Ao reaproveitar uma pessoa, **a resposta não revela os outros ministérios dela** (nenhum DTO lista vínculos da pessoa).
 9. A função vinculada tem que **ser do mesmo ministério e estar ativa**; senão **409** (função de outro ministério é tratada como inexistente: "Função {id} não encontrada.").
 10. Substituir `FuncaoUsoVerificador` (etapa 4) pela consulta real em `ministeriado_funcao`.
 
-### ⏳ Pontos do grupo 3 (recomendação atual, aguardando "ok")
+### Detalhadas no grupo 3
 
-11. ⏳ **Pessoa já existe com outro nome**: mantém o nome salvo, ignora o enviado; a resposta mostra o nome salvo.
-12. ⏳ **Edição de nome e e-mail da `Pessoa`** pelo `PUT /ministeriados/{id}`:
+11. **Pessoa já existe com outro nome**: mantém o nome salvo, ignora o enviado; a resposta mostra o nome salvo.
+12. **Edição de nome e e-mail da `Pessoa`** pelo `PUT /ministeriados/{id}`:
     - permitida só se a pessoa estiver em **um único ministério**; se estiver em mais de um e o nome ou o e-mail mudar → **409** "Os dados pessoais desta pessoa são compartilhados com outro ministério e não podem ser alterados aqui.";
     - trocar para um e-mail que já pertence a outra `Pessoa` → **409**;
     - depois do login, só a própria pessoa edita (fica para a spec de login).
-13. ⏳ **Exclusão**: excluir o ministeriado remove as funções dele; a `Pessoa` **só é apagada se não sobrar nenhum vínculo** (outro ministeriado ou, no futuro, usuário). Isso altera a regra 11 original ("excluir o ministeriado não exclui a pessoa") por minimização de dados (LGPD).
-14. ⏳ **`PUT` substitui a lista inteira de funções** (mínimo uma). Um vínculo com função desativada que **já existia e continua na lista** é mantido; incluir agora uma função desativada → 409.
-15. ⏳ **Reativação** permitida (`INATIVO` → `ATIVO`); as funções são mantidas enquanto inativo.
-16. ⏳ **Defaults e limites**: `dataEntrada` opcional (hoje, no fuso `America/Sao_Paulo`, se ausente); `observacoes` ≤ 500; paginação padrão 20, máximo 100, ordenação por nome.
-17. ⏳ **Busca por nome** sem diferenciar maiúsculas e acentos (`unaccent(lower(nome)) like unaccent(lower(:nome))`, criada na etapa 1).
+13. **Exclusão**: excluir o ministeriado remove as funções dele; a `Pessoa` **só é apagada se não sobrar nenhum vínculo** (outro ministeriado ou, no futuro, usuário). Isso altera a regra 11 original ("excluir o ministeriado não exclui a pessoa") por minimização de dados (LGPD).
+14. **`PUT` substitui a lista inteira de funções** (mínimo uma). Um vínculo com função desativada que **já existia e continua na lista** é mantido; incluir agora uma função desativada → 409.
+15. **Reativação** permitida (`INATIVO` → `ATIVO`); as funções são mantidas enquanto inativo.
+16. **Defaults e limites**: `dataEntrada` opcional (hoje, no fuso `America/Sao_Paulo`, se ausente); `observacoes` ≤ 500; paginação padrão 20, máximo 100, ordenação por nome.
+17. **Busca por nome** sem diferenciar maiúsculas e acentos (`unaccent(lower(nome)) like unaccent(lower(:nome))`, criada na etapa 1).
 
 ## Endpoints (por ministério, cabeçalho `X-Ministerio-Id`)
 
@@ -113,8 +113,8 @@ Integração (Testcontainers), no mínimo:
 3. **Duplicado** no mesmo ministério → 409.
 4. Função **de outro ministério** → recusada; função **desativada** → 409.
 5. Sem funções → 400.
-6. ⏳ Edição de nome de pessoa compartilhada → 409; de pessoa exclusiva → 200.
-7. ⏳ Exclusão: pessoa sem outro vínculo é apagada; com outro vínculo, permanece.
+6. Edição de nome de pessoa compartilhada → 409; de pessoa exclusiva → 200.
+7. Exclusão: pessoa sem outro vínculo é apagada; com outro vínculo, permanece.
 8. Exclusão com `VinculoEscalaVerificador` retornando `true` (bean de teste) → 409; `podeExcluir=false` na listagem.
 9. `DELETE /funcoes/{id}` de função usada por um ministeriado → 409 (agora com a consulta real).
 10. Filtros da listagem, inclusive `nome=joao` encontrando "João".
@@ -123,6 +123,6 @@ Integração (Testcontainers), no mínimo:
 
 ## Critérios de aceite
 
-- [ ] Itens ⏳ confirmados antes do início da etapa (ou ajustados aqui).
+- [ ] Itens confirmados antes do início da etapa (ou ajustados aqui).
 - [ ] Testes acima passam no CI.
 - [ ] Nenhum DTO expõe entidades nem a lista de ministérios de uma pessoa.

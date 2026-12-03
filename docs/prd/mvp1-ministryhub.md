@@ -46,8 +46,8 @@ A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisã
 | 1 | Base: estrutura, Docker, Flyway, erros, CI, `CLAUDE.md` | [etapa-1-base](../specs/etapa-1-base.md) | Pronta |
 | 2 | Multi-tenancy com teste de isolamento | [etapa-2-multi-tenancy](../specs/etapa-2-multi-tenancy.md) | Pronta |
 | 3 | `Ministerio` | [etapa-3-ministerio](../specs/etapa-3-ministerio.md) | Pronta |
-| 4 | `Funcao` | [etapa-4-funcao](../specs/etapa-4-funcao.md) | Pronta (depende de 1 ponto do grupo 3) |
-| 5 | `Pessoa`, `Ministeriado`, `MinisteriadoFuncao` | [etapa-5-ministeriado](../specs/etapa-5-ministeriado.md) | Aguarda confirmação do grupo 3 |
+| 4 | `Funcao` | [etapa-4-funcao](../specs/etapa-4-funcao.md) | Pronta |
+| 5 | `Pessoa`, `Ministeriado`, `MinisteriadoFuncao` | [etapa-5-ministeriado](../specs/etapa-5-ministeriado.md) | Pronta |
 | 6 | Documentação (README, ADRs, Swagger) | [etapa-6-documentacao](../specs/etapa-6-documentacao.md) | Pronta |
 | — | Login e perfis | a escrever | Pendente |
 | — | Escala e confirmação de presença | a escrever | Pendente |
@@ -60,7 +60,7 @@ A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisã
 - **Erros padronizados**: `ProblemDetail` (RFC 9457, sucessora da RFC 7807) com `type` no formato `urn:ministryhub:problem:<tipo>`.
 - **Banco versionado**: Flyway; `ddl-auto` em `validate`.
 - **Testes**: unitários das regras de negócio e integração com Testcontainers (PostgreSQL real). O CI roda `mvn verify` em todo PR.
-- **LGPD**: guardar só os dados necessários (sem telefone); apagar a `Pessoa` quando ela não tiver mais nenhum vínculo *(aguarda confirmação do grupo 3)*.
+- **LGPD**: guardar só os dados necessários (sem telefone); apagar a `Pessoa` quando ela não tiver mais nenhum vínculo.
 - **Legibilidade**: sem Lombok e sem MapStruct; entidades com construtores e métodos de negócio; DTOs como records.
 
 ## 6. Stack
@@ -75,7 +75,6 @@ Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spring Web MV
 
 ## 8. Questões em aberto
 
-- Regras do grupo 3 (ver spec da etapa 5).
 - Login: JWT ou sessão; fluxo de convite do ministeriado.
 - Escala: modelo (evento, data, funções necessárias, escalados), conflitos de horário, aviso de função só com `PREPARACAO`.
 - Repertório: campos finais (tom por vocalista, momento litúrgico, link de cifra, histórico).
