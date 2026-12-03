@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+Contexto e regras para quem desenvolve no MinistryHub (pessoas e agentes).
+
+## O projeto
+
+Sistema web para gestão de ministérios (de música, no primeiro uso): ministérios, funções, ministeriados, repertório e escalas. Multi-tenant: cada ministério enxerga só os próprios dados. Primeiro usuário real: Ministério de Música Maranathá. Também é portfólio Java, então clareza e testes importam tanto quanto funcionar.
+
+Fonte da verdade:
+- `docs/decisoes.md`: decisões de projeto.
+- `docs/prd/`: PRD do MVP 1.
+- `docs/specs/`: uma spec por etapa, com entregas e critérios de aceite.
+- `docs/adr/`: decisões de arquitetura (contexto, decisão, alternativas, consequências).
+
+## Stack
+
+Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven Wrapper, PostgreSQL 17, Flyway, springdoc-openapi, JUnit 5, AssertJ, Mockito, Testcontainers, Docker Compose, GitHub Actions.
+
+## Estrutura de pacotes
+
+```
+com.mathdev.ministryhub
+├── MinistryhubApplication
+├── shared
+│   ├── api       ProblemType, GlobalExceptionHandler, ApiPaths
+│   ├── domain    EntidadeAuditavel, RecursoNaoEncontradoException, RegraNegocioException
+│   └── infra     WebConfig (prefixo /api/v1)
+└── <feature>     ministerio, funcao, ministeriado, repertorio, escala
+    ├── api          controllers e DTOs
+    ├── application  serviços (casos de uso, transações)
+    ├── domain       entidades, regras, eventos
+    └── infra        repositórios e integrações
+```
+
+Detalhes em `docs/adr/0001-monolito-modular-por-feature.md`.
+
+## Convenções de nome
+
+- Domínio em português sem acento (`Ministeriado`, `Funcao`, `criadoEm`); termos técnicos em inglês (`Controller`, `Service`, `Repository`, `Request`, `Response`).
+- DTOs: `<Acao><Entidade>Request` e `<Entidade>Response`, por exemplo `CriarFuncaoRequest`, `FuncaoResponse`.
+- Tabelas e colunas em `snake_case`, no singular (`ministeriado_funcao`, `criado_em`).
+- Migrations: `V<n>__<descricao_snake_case>.sql` em `src/main/resources/db/migration`.
+
+## Regras
+
+- **Sem Lombok e sem MapStruct.** Entidades com construtores e métodos de negócio; mapeamento escrito à mão.
+- **DTOs são `record`s.** Controllers nunca recebem nem devolvem entidades.
+- Rotas com prefixo `/api/v1`, aplicado automaticamente a todo `@RestController` da aplicação: o controller declara só `@RequestMapping("/funcoes")`.
+- Erros sempre em `ProblemDetail` com `type` `urn:ministryhub:problem:<tipo>` (ver `ProblemType`). Serviços lançam `RecursoNaoEncontradoException` (404) ou `RegraNegocioException` (409), com mensagem em português; nunca montam respostas HTTP.
+- Enums gravados como `STRING` (`@Enumerated(EnumType.STRING)`).
+- Ids `Long`, `bigint generated always as identity`. Toda tabela tem `criado_em` e `atualizado_em` (`timestamptz not null`); entidades estendem `EntidadeAuditavel`.
+- **Migrations são imutáveis**: uma migration que já foi para a `main` nunca é editada; corrige-se com uma nova. O Hibernate roda com `ddl-auto=validate`.
+- Regras de negócio nas entidades e nos serviços, não nos controllers.
+- **Toda entidade por ministério ganha um teste de isolamento** (o ministério B não lê nem altera dados do A).
+- Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.
+
+## Como rodar
+
+```bash
+cp .env.example .env                    # opcional; sem ele valem os defaults
+docker compose up -d                    # só o PostgreSQL
+./mvnw spring-boot:run                  # aplicação em http://localhost:8080
+docker compose --profile app up --build # banco + aplicação em containers
+```
+
+- Health: `GET /actuator/health`
+- Swagger UI: `/swagger-ui.html`
+
+## Como testar
+
+```bash
+./mvnw verify    # precisa do Docker rodando (Testcontainers sobe um PostgreSQL 17)
+```
+
+- Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes).
+- Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`.
+- Nomes de teste descrevem o comportamento em português: `regraDeNegocioDevolve409`.
+
+## Fluxo de trabalho
+
+- Uma etapa por vez (lista em `docs/decisoes.md`, seção 10), cada uma com a spec em `docs/specs/`.
+- Cada etapa numa branch e num PR, com CI verde (`./mvnw verify` no GitHub Actions) e revisão do Matheus antes do merge.
+- O núcleo Java é revisado linha a linha: prefira código explícito e pequeno a abstrações espertas, e explique no PR o que não for óbvio.
+- Decisão de arquitetura nova → ADR em `docs/adr/`.
