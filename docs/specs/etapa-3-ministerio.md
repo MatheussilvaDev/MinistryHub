@@ -31,6 +31,7 @@ Métodos de domínio: `Ministerio.criar(nome)`, `renomear(nome)`, `ativar()`, `i
 | `PUT /api/v1/ministerios/{id}` | `{ "nome": "..." }` | **200** | 400, 404 |
 | `PATCH /api/v1/ministerios/{id}/status` | `{ "status": "INATIVO" }` | **200** | 400, 404 |
 
+- Ministério inativo **pode ser renomeado** (`PUT`) e reativado (`PATCH`): o 409 de escrita vale só nas rotas por ministério (decidido em 04/12/2026).
 - **Não existe** `DELETE /ministerios/{id}`: ministério só é inativado, para preservar o histórico.
 - **Não existe** `GET /ministerios` (listar todos) até o login, para um ministério não ver a lista dos outros.
 - `MinisterioResponse`: `id`, `nome`, `status`, `criadoEm`.
