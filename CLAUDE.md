@@ -47,7 +47,7 @@ Detalhes em `docs/adr/0001-monolito-modular-por-feature.md`.
 - **Sem Lombok e sem MapStruct.** Entidades com construtores e métodos de negócio; mapeamento escrito à mão.
 - **DTOs são `record`s.** Controllers nunca recebem nem devolvem entidades.
 - Rotas com prefixo `/api/v1`, aplicado automaticamente a todo `@RestController` da aplicação: o controller declara só `@RequestMapping("/funcoes")`.
-- Erros sempre em `ProblemDetail` com `type` `urn:ministryhub:problem:<tipo>` (ver `ProblemType`). Serviços lançam `RecursoNaoEncontradoException` (404) ou `RegraNegocioException` (409), com mensagem em português; nunca montam respostas HTTP.
+- Erros sempre em `ProblemDetail` com `type` `urn:ministryhub:problem:<tipo>` (ver `ProblemType`). Serviços lançam `RecursoNaoEncontradoException` (404) ou `RegraNegocioException` (409), com mensagem em português; nunca montam respostas HTTP. Violação de unicidade (23505) ou de chave estrangeira (23503) no banco também vira 409, como rede de segurança: a regra é o serviço conferir antes.
 - Enums gravados como `STRING` (`@Enumerated(EnumType.STRING)`).
 - Ids `Long`, `bigint generated always as identity`. Toda tabela tem `criado_em` e `atualizado_em` (`timestamptz not null`); entidades estendem `EntidadeAuditavel`.
 - **Migrations são imutáveis**: uma migration que já foi para a `main` nunca é editada; corrige-se com uma nova. O Hibernate roda com `ddl-auto=validate`.
@@ -75,7 +75,7 @@ docker compose --profile app up --build # banco + aplicação em containers
 ```
 
 - Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes, perfil `test`).
-- Rota por ministério exige um ministério que exista: crie com `support.Ministerios.criar(mvc, nome)` e use o id devolvido (nunca um id fixo, o banco é compartilhado entre as classes). Tabelas por ministério têm chave estrangeira para `ministerio`.
+- Rota por ministério exige um ministério que exista: crie com `support.Ministerios.criar(mvc, nome)` e use o id devolvido (nunca um id fixo, o banco é compartilhado entre as classes). Tabelas por ministério têm chave estrangeira para `ministerio`. Todo ministério novo já nasce com as 6 funções padrão; para criar outra, use `support.Funcoes.criar(mvc, ministerio, nome, tipo)`.
 - Tabelas que só existem nos testes: migrations em `src/test/resources/db/migration-test` (versões a partir de `V900`).
 - Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`. O `TenantFilter` entra no slice: declare `@MockitoBean MinisterioAcessoVerificador` e mande o `X-Ministerio-Id` (ou exclua o filtro, se o teste não for sobre ministério).
 - Nomes de teste descrevem o comportamento em português: `regraDeNegocioDevolve409`.
