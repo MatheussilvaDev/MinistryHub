@@ -4,8 +4,8 @@ package com.mathdev.ministryhub.shared.tenant;
  * Confere se o ministério informado no cabeçalho pode ser usado nesta requisição.
  *
  * <p>Fica em {@code shared} como uma porta: quem implementa de verdade é o módulo
- * {@code ministerio} (etapa 3), que conhece a tabela {@code ministerio}. Assim {@code shared}
- * não depende de nenhuma feature.
+ * {@code ministerio} ({@code MinisterioAcessoVerificadorPorStatus}), que conhece a tabela
+ * {@code ministerio}. Assim {@code shared} não depende de nenhuma feature.
  */
 public interface MinisterioAcessoVerificador {
 

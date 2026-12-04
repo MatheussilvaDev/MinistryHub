@@ -1,6 +1,7 @@
 package com.mathdev.ministryhub.shared.domain;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
@@ -24,14 +25,22 @@ public abstract class EntidadeAuditavel {
 
     @PrePersist
     void antesDeInserir() {
-        Instant agora = Instant.now();
+        Instant agora = agora();
         this.criadoEm = agora;
         this.atualizadoEm = agora;
     }
 
     @PreUpdate
     void antesDeAtualizar() {
-        this.atualizadoEm = Instant.now();
+        this.atualizadoEm = agora();
+    }
+
+    /**
+     * O {@code timestamptz} do PostgreSQL guarda microssegundos, e o relógio do Java pode ter
+     * nanossegundos. Cortando aqui, o valor devolvido logo após salvar é o mesmo que um GET lê do banco.
+     */
+    private static Instant agora() {
+        return Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public Instant getCriadoEm() {

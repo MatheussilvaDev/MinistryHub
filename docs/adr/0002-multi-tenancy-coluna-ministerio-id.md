@@ -21,7 +21,7 @@ Ainda não há login (fica para depois do MVP 1), então o ministério da requis
 3. O `TenantFilter` lê `X-Ministerio-Id` nas rotas por ministério (tudo sob `/api/v1` menos uma lista explícita de `RotasGlobais`), valida e guarda no `TenantContext` (`ThreadLocal`), limpando no fim da requisição. Cabeçalho ausente ou inválido → 400.
 4. O `MinisterioTenantResolver` (`CurrentTenantIdentifierResolver<Long>`) entrega ao Hibernate o ministério do contexto. **Sem ministério no contexto, devolve o sentinela `-1`**, que não casa com nenhuma linha.
 5. O modo "root" do Hibernate (`isRoot`), que deixaria uma sessão enxergar todos os tenants, **não é usado**.
-6. A existência e o status do ministério são conferidos por uma porta, `MinisterioAcessoVerificador`, que fica em `shared` e é implementada pelo módulo `ministerio` (etapa 3). Assim `shared` não depende de nenhuma feature.
+6. A existência e o status do ministério são conferidos por uma porta, `MinisterioAcessoVerificador`, que fica em `shared` e é implementada pelo módulo `ministerio` (`MinisterioAcessoVerificadorPorStatus`, etapa 3): ministério inexistente → 404; inativo → leitura segue, escrita 409. É uma consulta por id (só o status) por requisição. Assim `shared` não depende de nenhuma feature.
 
 ## Alternativas consideradas
 

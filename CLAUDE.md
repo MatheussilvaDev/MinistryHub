@@ -75,6 +75,7 @@ docker compose --profile app up --build # banco + aplicação em containers
 ```
 
 - Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes, perfil `test`).
+- Rota por ministério exige um ministério que exista: crie com `support.Ministerios.criar(mvc, nome)` e use o id devolvido (nunca um id fixo, o banco é compartilhado entre as classes). Tabelas por ministério têm chave estrangeira para `ministerio`.
 - Tabelas que só existem nos testes: migrations em `src/test/resources/db/migration-test` (versões a partir de `V900`).
 - Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`. O `TenantFilter` entra no slice: declare `@MockitoBean MinisterioAcessoVerificador` e mande o `X-Ministerio-Id` (ou exclua o filtro, se o teste não for sobre ministério).
 - Nomes de teste descrevem o comportamento em português: `regraDeNegocioDevolve409`.
