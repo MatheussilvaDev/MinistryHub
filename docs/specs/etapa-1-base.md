@@ -1,7 +1,7 @@
 # Spec — Etapa 1: Base do projeto
 
-> Status: **pronta para execução**. Decisões: grupo 1 (aprovado em 03/12/2026).
-> Branch: `etapa-1/base` · Um PR, revisado pelo Matheus antes do merge.
+> Status: **entregue** no [PR #3](https://github.com/matheussilvadev/ministryhub/pull/3), mergeado em 04/12/2026. Decisões: grupo 1 (aprovado em 03/12/2026).
+> Branch: `claude/project-thread-624rz9` · Um PR, revisado pelo Matheus antes do merge.
 
 ## Objetivo
 
@@ -105,9 +105,9 @@ Como subir o banco, rodar a aplicação e os testes. A versão completa vem na e
 
 ## Critérios de aceite
 
-- [ ] `./mvnw verify` passa localmente e no CI.
-- [ ] `docker compose up -d` sobe o Postgres; a aplicação inicia e aplica as migrations.
-- [ ] `docker compose --profile app up --build` sobe banco e aplicação; `/actuator/health` responde `UP`.
-- [ ] Nenhum resquício de Lombok, MapStruct, `Usuario`, `Integrante` ou `ddl-auto=update`.
-- [ ] Respostas de erro seguem a tabela do item 5, com o status correto em cada tipo.
-- [ ] Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.
+- [x] `./mvnw verify` passa localmente e no CI.
+- [x] `docker compose up -d` sobe o Postgres; a aplicação inicia e aplica as migrations.
+- [x] `docker compose --profile app up --build` sobe banco e aplicação; `/actuator/health` responde `UP`.
+- [x] Nenhum resquício de Lombok, MapStruct, `Usuario`, `Integrante` ou `ddl-auto=update`.
+- [x] Respostas de erro seguem a tabela do item 5, com o status correto em cada tipo.
+- [x] Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.

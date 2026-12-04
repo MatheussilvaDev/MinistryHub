@@ -1,7 +1,7 @@
 # Spec — Etapa 8: Documentação
 
-> Status: **pronta para execução** (depois da etapa 7, fechando o backend do MVP 1).
-> Branch: `etapa-8/documentacao`.
+> Status: **em revisão** (fecha o backend do MVP 1).
+> Branch: `claude/project-thread-8avepj`.
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Deixar o repositório pronto para ser lido por quem avalia o portfólio em pouco
 ## Entregas
 
 1. **README.md**
-   - O que é o MinistryHub, para quem e o estado atual (MVP 1 em andamento).
+   - O que é o MinistryHub, para quem e o estado atual (backend do MVP 1 completo).
    - Diagrama do modelo de dados (Mermaid `erDiagram`) e da estrutura de módulos.
    - Como rodar: requisitos, `.env`, `docker compose`, `./mvnw spring-boot:run`, `./mvnw verify`.
    - Exemplos de chamadas (`curl`) do fluxo: criar ministério → listar funções padrão → cadastrar ministeriado → cadastrar música → montar e publicar escala → registrar confirmação.
@@ -36,5 +36,5 @@ Deixar o repositório pronto para ser lido por quem avalia o portfólio em pouco
 ## Critérios de aceite
 
 - [ ] Alguém que nunca viu o projeto consegue rodar e testar seguindo só o README.
-- [ ] Swagger UI mostra todos os endpoints com exemplos.
-- [ ] Todos os ADRs listados existem.
+- [x] Swagger UI mostra todos os endpoints com exemplos (coberto por `DocumentacaoDaApiTest`).
+- [x] Todos os ADRs listados existem.

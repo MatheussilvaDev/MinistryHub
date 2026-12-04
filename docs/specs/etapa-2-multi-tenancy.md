@@ -1,7 +1,7 @@
 # Spec — Etapa 2: Multi-tenancy
 
-> Status: **pronta para execução**. Decisões: seção 5 do documento de decisões + grupo 2 (aprovado em 03/12/2026).
-> Branch: `etapa-2/multi-tenancy` · Depende da etapa 1.
+> Status: **entregue** no [PR #4](https://github.com/matheussilvadev/ministryhub/pull/4), mergeado em 04/12/2026. Decisões: seção 5 do documento de decisões + grupo 2 (aprovado em 03/12/2026).
+> Branch: `claude/project-thread-h92ntw` · Depende da etapa 1.
 
 ## Objetivo
 
@@ -64,7 +64,7 @@ Escrever `docs/adr/0002-multi-tenancy-coluna-ministerio-id.md`: contexto, opçõ
 
 ## Critérios de aceite
 
-- [ ] Os 8 casos do teste de isolamento passam no CI.
-- [ ] Nenhum DTO de entrada aceita `ministerioId`.
-- [ ] `CLAUDE.md` atualizado: "toda entidade por ministério usa `@TenantId` e ganha teste de isolamento".
-- [ ] ADR 0002 escrito.
+- [x] Os 8 casos do teste de isolamento passam no CI.
+- [x] Nenhum DTO de entrada aceita `ministerioId`.
+- [x] `CLAUDE.md` atualizado: "toda entidade por ministério usa `@TenantId` e ganha teste de isolamento".
+- [x] ADR 0002 escrito.

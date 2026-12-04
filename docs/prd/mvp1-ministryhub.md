@@ -1,6 +1,6 @@
 # PRD — MinistryHub, MVP 1
 
-> Status: **rascunho vivo**. Atualizado em 03/12/2026 conforme as decisões fecham.
+> Status: **backend do MVP 1 completo** (etapas 1 a 8). Atualizado em 04/12/2026. Falta o frontend (etapa 9).
 > Fonte das decisões: [`docs/decisoes.md`](../decisoes.md). Cada etapa de execução tem sua spec em `docs/specs/`.
 
 ## 1. Problema
@@ -48,17 +48,17 @@ O projeto também é **portfólio para vagas Java**: o código, os testes e as d
 
 A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisão do Matheus.
 
-| Etapa | Entrega | Spec | Status da spec |
+| Etapa | Entrega | Spec | Status |
 |---|---|---|---|
-| 1 | Base: estrutura, Docker, Flyway, erros, CI, `CLAUDE.md` | [etapa-1-base](../specs/etapa-1-base.md) | Pronta |
-| 2 | Multi-tenancy com teste de isolamento | [etapa-2-multi-tenancy](../specs/etapa-2-multi-tenancy.md) | Pronta |
-| 3 | `Ministerio` | [etapa-3-ministerio](../specs/etapa-3-ministerio.md) | Pronta |
-| 4 | `Funcao` | [etapa-4-funcao](../specs/etapa-4-funcao.md) | Pronta |
-| 5 | `Pessoa`, `Ministeriado`, `MinisteriadoFuncao` | [etapa-5-ministeriado](../specs/etapa-5-ministeriado.md) | Pronta |
-| 6 | Repertório | [etapa-6-repertorio](../specs/etapa-6-repertorio.md) | Pronta |
-| 7 | Escala e confirmação de presença | [etapa-7-escala](../specs/etapa-7-escala.md) | Pronta |
-| 8 | Documentação (README, ADRs, Swagger) | [etapa-8-documentacao](../specs/etapa-8-documentacao.md) | Pronta |
-| 9 | Frontend Angular (repositório separado) | a escrever | Pendente |
+| 1 | Base: estrutura, Docker, Flyway, erros, CI, `CLAUDE.md` | [etapa-1-base](../specs/etapa-1-base.md) | Entregue ([PR #3](https://github.com/matheussilvadev/ministryhub/pull/3)) |
+| 2 | Multi-tenancy com teste de isolamento | [etapa-2-multi-tenancy](../specs/etapa-2-multi-tenancy.md) | Entregue ([PR #4](https://github.com/matheussilvadev/ministryhub/pull/4)) |
+| 3 | `Ministerio` | [etapa-3-ministerio](../specs/etapa-3-ministerio.md) | Entregue ([PR #5](https://github.com/matheussilvadev/ministryhub/pull/5)) |
+| 4 | `Funcao` | [etapa-4-funcao](../specs/etapa-4-funcao.md) | Entregue ([PR #6](https://github.com/matheussilvadev/ministryhub/pull/6)) |
+| 5 | `Pessoa`, `Ministeriado`, `MinisteriadoFuncao` | [etapa-5-ministeriado](../specs/etapa-5-ministeriado.md) | Entregue ([PR #7](https://github.com/matheussilvadev/ministryhub/pull/7)) |
+| 6 | Repertório | [etapa-6-repertorio](../specs/etapa-6-repertorio.md) | Entregue ([PR #8](https://github.com/matheussilvadev/ministryhub/pull/8)) |
+| 7 | Escala e confirmação de presença | [etapa-7-escala](../specs/etapa-7-escala.md) | Entregue ([PR #9](https://github.com/matheussilvadev/ministryhub/pull/9)) |
+| 8 | Documentação (README, ADRs, Swagger) | [etapa-8-documentacao](../specs/etapa-8-documentacao.md) | Em revisão |
+| 9 | Frontend Angular (repositório separado) | a escrever | Spec pendente |
 
 ## 5. Requisitos não funcionais
 
@@ -83,6 +83,6 @@ Backend: Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spri
 
 ## 8. Questões em aberto
 
-- Frontend: escopo das telas e spec (depois da etapa 8).
+- Frontend: escopo das telas e spec (próximo passo, depois da etapa 8).
 - Hospedagem: decidir antes do primeiro deploy.
 - Agenda: abordagem `.ics` confirmada, detalhes depois do MVP 1.

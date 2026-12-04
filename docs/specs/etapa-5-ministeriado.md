@@ -1,7 +1,7 @@
 # Spec — Etapa 5: Pessoa, Ministeriado e funções do ministeriado
 
-> Status: **pronta para execução**. Decisões: seções 6 e 7 do documento de decisões + grupo 3 (aprovado em 03/12/2026).
-> Branch: `etapa-5/ministeriado` · Depende da etapa 4.
+> Status: **entregue** no [PR #7](https://github.com/matheussilvadev/ministryhub/pull/7), mergeado em 04/12/2026. Decisões: seções 6 e 7 do documento de decisões + grupo 3 (aprovado em 03/12/2026).
+> Branch: `claude/project-thread-uiejuk` · Depende da etapa 4.
 
 ## Objetivo
 
@@ -134,6 +134,6 @@ Integração (Testcontainers), no mínimo:
 
 ## Critérios de aceite
 
-- [ ] Itens confirmados antes do início da etapa (ou ajustados aqui).
-- [ ] Testes acima passam no CI.
-- [ ] Nenhum DTO expõe entidades nem a lista de ministérios de uma pessoa.
+- [x] Itens confirmados antes do início da etapa (ou ajustados aqui).
+- [x] Testes acima passam no CI.
+- [x] Nenhum DTO expõe entidades nem a lista de ministérios de uma pessoa.

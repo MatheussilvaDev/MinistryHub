@@ -1,7 +1,7 @@
 # Spec — Etapa 4: Função
 
-> Status: **pronta para execução**. Decisões: seções 6 e 7 do documento de decisões + grupos 2 e 3 (aprovados em 03/12/2026).
-> Branch: `etapa-4/funcao` · Depende da etapa 3.
+> Status: **entregue** no [PR #6](https://github.com/matheussilvadev/ministryhub/pull/6), mergeado em 04/12/2026. Decisões: seções 6 e 7 do documento de decisões + grupos 2 e 3 (aprovados em 03/12/2026).
+> Branch: `claude/project-thread-66a94s` · Depende da etapa 3.
 
 ## Objetivo
 
@@ -75,6 +75,6 @@ Integração:
 
 ## Critérios de aceite
 
-- [ ] Testes acima passam no CI.
-- [ ] Teste de isolamento presente.
-- [ ] Remover do projeto a entidade de teste da etapa 2? **Não**: ela continua como teste do mecanismo; `Funcao` ganha o seu próprio.
+- [x] Testes acima passam no CI.
+- [x] Teste de isolamento presente.
+- [x] Remover do projeto a entidade de teste da etapa 2? **Não**: ela continua como teste do mecanismo; `Funcao` ganha o seu próprio.

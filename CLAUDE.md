@@ -10,7 +10,8 @@ Fonte da verdade:
 - `docs/decisoes.md`: decisões de projeto.
 - `docs/prd/`: PRD do MVP 1.
 - `docs/specs/`: uma spec por etapa, com entregas e critérios de aceite.
-- `docs/adr/`: decisões de arquitetura (contexto, decisão, alternativas, consequências).
+- `docs/adr/`: decisões de arquitetura (contexto, decisão, alternativas, consequências), 0001 a 0010.
+- `docs/http/ministryhub.http`: o fluxo do README em requisições prontas (IntelliJ e VS Code).
 
 ## Stack
 
@@ -22,9 +23,9 @@ Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven Wrapper, Postg
 com.mathdev.ministryhub
 ├── MinistryhubApplication
 ├── shared
-│   ├── api       ProblemType, GlobalExceptionHandler, ApiPaths
+│   ├── api       ProblemType, GlobalExceptionHandler, ApiPaths, PaginaResponse
 │   ├── domain    EntidadeAuditavel, RecursoNaoEncontradoException, RegraNegocioException
-│   ├── infra     WebConfig (prefixo /api/v1)
+│   ├── infra     WebConfig (prefixo /api/v1), RelogioConfig (Clock), OpenApiConfig (Swagger)
 │   └── tenant    TenantFilter, TenantContext, MinisterioTenantResolver, RotasGlobais, GravacaoNoMinisterio
 └── <feature>     ministerio, funcao, ministeriado, repertorio, escala
     ├── api          controllers e DTOs
@@ -57,6 +58,7 @@ Detalhes em `docs/adr/0001-monolito-modular-por-feature.md`.
 - Busca e unicidade sem acentos: `sem_acento(lower(...))`, função criada na `V6` que, ao contrário do `unaccent`, é `IMMUTABLE` e pode entrar em índice. A busca de ministeriados (etapa 5) usa `unaccent` direto, com o mesmo resultado.
 - Entidade global que outras por ministério referenciam (hoje só `Pessoa`) não tem `@TenantId` e não pode revelar em quais ministérios aparece. As únicas consultas que atravessam ministérios de propósito são `PessoaRepository.contarMinisteriados` (SQL nativo, devolve só um número) e `ConflitoHorarioEntreMinisteriosConsulta` (SQL nativo, devolve só quais das pessoas perguntadas estão ocupadas em outro ministério); outra precisa de motivo registrado no ADR 0002.
 - Regras que dependem de "agora" recebem o instante como parâmetro (o serviço usa o `Clock` de `RelogioConfig`), nunca chamam `now()` dentro da entidade.
+- **Rota nova é documentada na OpenAPI**: `@Tag` no controller, `@Operation(summary = ...)` em cada método (o `DocumentacaoDaApiTest` exige) e `@ApiResponse(responseCode = "201")` na criação. Campos de request ganham `@Schema` com descrição e exemplo. O cabeçalho `X-Ministerio-Id` e as respostas 400, 404 e 409 em `ProblemDetail` são acrescentados pelo `OpenApiConfig`; não repita nos controllers.
 - Rotas por ministério exigem o cabeçalho `X-Ministerio-Id`; as globais ficam listadas em `shared.tenant.RotasGlobais`. Sem ministério no contexto, o Hibernate usa o sentinela `-1` e nada é encontrado (fechado por padrão). Nada de modo root, e evite SQL nativo em entidade por ministério (não passa pelo filtro).
 - Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.
 
@@ -89,4 +91,4 @@ docker compose --profile app up --build # banco + aplicação em containers
 - Uma etapa por vez (lista em `docs/decisoes.md`, seção 10), cada uma com a spec em `docs/specs/`.
 - Cada etapa numa branch e num PR, com CI verde (`./mvnw verify` no GitHub Actions) e revisão do Matheus antes do merge.
 - O núcleo Java é revisado linha a linha: prefira código explícito e pequeno a abstrações espertas, e explique no PR o que não for óbvio.
-- Decisão de arquitetura nova → ADR em `docs/adr/`.
+- Decisão de arquitetura nova → ADR em `docs/adr/`, com link na tabela de decisões do `README.md`.
