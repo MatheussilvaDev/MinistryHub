@@ -167,6 +167,15 @@ public class Ministeriado extends EntidadeAuditavel {
         return funcoes.stream().anyMatch(vinculo -> vinculo.getFuncao().getTipo() == tipo);
     }
 
+    /**
+     * O tipo do ministeriado na função, ou vazio se a função não é dele. Usado na escala: só se
+     * escala alguém numa função que é dele, e o aviso de função só com quem está em preparação
+     * olha o tipo.
+     */
+    public Optional<TipoMinisteriado> tipoNaFuncao(Funcao funcao) {
+        return vinculoCom(funcao).map(MinisteriadoFuncao::getTipoMinisteriado);
+    }
+
     private Optional<MinisteriadoFuncao> vinculoCom(Funcao funcao) {
         return funcoes.stream().filter(vinculo -> mesmaFuncao(vinculo.getFuncao(), funcao)).findFirst();
     }

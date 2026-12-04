@@ -156,7 +156,7 @@ public class Musica extends EntidadeAuditavel {
         this.ativa = true;
     }
 
-    /** Idempotente. Desativada, some da busca padrão e não entra em escalas novas (etapa 7). */
+    /** Idempotente. Desativada, some da busca padrão e não entra em escalas novas (regra na {@code Escala}). */
     public void desativar() {
         this.ativa = false;
     }
@@ -183,6 +183,11 @@ public class Musica extends EntidadeAuditavel {
     /** Remove o tom do vocalista. Devolve {@code false} se ele não tinha tom nesta música. */
     public boolean removerTom(Long ministeriadoId) {
         return tonsVocalistas.removeIf(tom -> tom.getMinisteriado().getId().equals(ministeriadoId));
+    }
+
+    /** O tom do vocalista nesta música, se ele tiver um. A escala usa como tom padrão. */
+    public Optional<Tom> tomDoVocalista(Long ministeriadoId) {
+        return tomDe(ministeriadoId).map(TomVocalista::getTom);
     }
 
     private Optional<TomVocalista> tomDe(Long ministeriadoId) {
