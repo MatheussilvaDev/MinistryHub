@@ -21,11 +21,12 @@ import com.mathdev.ministryhub.support.Funcoes;
 import com.mathdev.ministryhub.support.Ministerios;
 
 /**
- * Caso 5 da spec com a função em uso. Até a etapa 5 nada usa uma função, então o verificador
- * é simulado ({@code @MockitoBean}; sem stub, responde {@code false}).
+ * Caso 5 da spec com a função em uso, com o verificador simulado ({@code @MockitoBean}; sem
+ * stub, responde {@code false}). O uso real, por um ministeriado, é coberto no
+ * {@code MinisteriadoApiTest} (etapa 5).
  *
  * <p>A rede de segurança usa a tabela só de teste {@code uso_funcao_teste}, que aponta para
- * {@code funcao} com {@code ON DELETE RESTRICT}, como {@code ministeriado_funcao} vai fazer.
+ * {@code funcao} com {@code ON DELETE RESTRICT}, como {@code ministeriado_funcao} faz.
  */
 @AutoConfigureMockMvc
 class FuncaoEmUsoTest extends AbstractIntegrationTest {
