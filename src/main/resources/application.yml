@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ministryhub
+
+  # Credenciais lidas do ambiente. Os defaults batem com o docker-compose.yml
+  # e servem só para desenvolvimento local.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ministryhub}
+    username: ${DB_USER:ministryhub}
+    password: ${DB_PASSWORD:ministryhub}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # O schema é responsabilidade do Flyway; o Hibernate só confere se as entidades batem com ele.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

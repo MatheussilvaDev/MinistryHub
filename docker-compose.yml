@@ -1,27 +1,39 @@
+# Desenvolvimento local.
+#   docker compose up -d                   -> só o PostgreSQL (a aplicação roda pela IDE ou pelo Maven)
+#   docker compose --profile app up --build -> PostgreSQL + aplicação
+# As variáveis vêm do arquivo .env (copie de .env.example); sem ele, valem os defaults abaixo.
+
 services:
-  spring:
-    container_name: ministryhub-app
-    build: .
-
-    depends_on:
-      - postgresql
-
-    ports:
-      - "8080:8080"
-
-  postgresql:
-    container_name: ministryhub-postgresql
+  postgres:
     image: postgres:17
-
+    container_name: ministryhub-postgres
     environment:
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: root
-      POSTGRES_DB: ministryhub
-
+      POSTGRES_DB: ${DB_NAME:-ministryhub}
+      POSTGRES_USER: ${DB_USER:-ministryhub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ministryhub}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    profiles: [app]
+    build: .
+    container_name: ministryhub-app
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-ministryhub}
+      DB_USER: ${DB_USER:-ministryhub}
+      DB_PASSWORD: ${DB_PASSWORD:-ministryhub}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
-  "postgres_data":
+  postgres_data:

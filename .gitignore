@@ -39,6 +39,7 @@ Thumbs.db
 ### Segredos e configuração local ###
 .env
 .env.*
+!.env.example
 application-local.properties
 application-local.yml
 
