@@ -85,7 +85,7 @@ class MusicaServiceTest {
     @Test
     void alterarParaMusicaRepetidaDa409ENaoMexeNaEntidade() {
         Musica musica = comId(Musica.criar(dados("Ruah", null), List.of()), 5L);
-        when(repositorio.buscarCompleta(5L)).thenReturn(Optional.of(musica));
+        when(repositorio.buscarComMomentos(5L)).thenReturn(Optional.of(musica));
         when(momentos.findAllById(Set.of())).thenReturn(List.of());
         when(repositorio.existeOutraComTituloEArtista("Santo", "", 5L)).thenReturn(true);
 
@@ -97,7 +97,7 @@ class MusicaServiceTest {
     @Test
     void excluirMusicaEmEscalaDa409ENaoExclui() {
         Musica musica = comId(Musica.criar(dados("Ruah", null), List.of()), 5L);
-        when(repositorio.buscarCompleta(5L)).thenReturn(Optional.of(musica));
+        when(repositorio.buscarComMomentos(5L)).thenReturn(Optional.of(musica));
         when(uso.emEscala(anyCollection())).thenReturn(Set.of(5L));
 
         assertThatThrownBy(() -> servico.excluir(5L))
@@ -108,7 +108,7 @@ class MusicaServiceTest {
 
     @Test
     void tomParaMinisteriadoQueNaoEDoMinisterioDa404() {
-        when(repositorio.buscarCompleta(5L))
+        when(repositorio.buscarComMomentos(5L))
                 .thenReturn(Optional.of(comId(Musica.criar(dados("Ruah", null), List.of()), 5L)));
         when(ministeriados.buscarCompleto(10L)).thenReturn(Optional.empty());
 
@@ -119,7 +119,7 @@ class MusicaServiceTest {
 
     @Test
     void removerTomQueNaoExisteDa404() {
-        when(repositorio.buscarCompleta(5L))
+        when(repositorio.buscarComMomentos(5L))
                 .thenReturn(Optional.of(comId(Musica.criar(dados("Ruah", null), List.of()), 5L)));
 
         assertThatThrownBy(() -> servico.removerTom(5L, 10L))

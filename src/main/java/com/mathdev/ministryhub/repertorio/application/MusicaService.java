@@ -164,8 +164,12 @@ public class MusicaService {
         }
     }
 
+    /** A música com os momentos e os tons, em duas consultas (uma por coleção), como na listagem. */
     private Musica buscarCompleta(Long id) {
-        return repositorio.buscarCompleta(id).orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADA));
+        Musica musica = repositorio.buscarComMomentos(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADA));
+        repositorio.carregarTons(List.of(id));
+        return musica;
     }
 
     private MusicaDetalhe detalhe(Musica musica) {
