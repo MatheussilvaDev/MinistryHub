@@ -17,14 +17,14 @@ import org.hibernate.annotations.TenantId;
 import org.jspecify.annotations.Nullable;
 
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.repertorio.domain.TomConverter;
 import com.mathdev.ministryhub.shared.domain.EntidadeAuditavel;
 
 /**
- * Uma música na escala, na posição {@code ordem} (1, 2, 3... sem buracos), com o momento, o tom
+ * Uma música na escala, na posição {@code ordem} (1, 2, 3... sem buracos), com o tema, o tom
  * e o vocalista. A ordem é única na escala.
  *
  * <p>Só a {@link Escala} cria e altera: o construtor e {@link #alterar} não são públicos. A
@@ -55,8 +55,8 @@ public class EscalaMusica extends EntidadeAuditavel {
     private Musica musica;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "momento_id")
-    private @Nullable MomentoLiturgico momento;
+    @JoinColumn(name = "tema_id")
+    private @Nullable Tema tema;
 
     @Convert(converter = TomConverter.class)
     @Column(length = Tom.TAMANHO_MAX)
@@ -78,9 +78,9 @@ public class EscalaMusica extends EntidadeAuditavel {
         this.ordem = ordem;
     }
 
-    void alterar(Musica musica, @Nullable MomentoLiturgico momento, @Nullable Tom tom, @Nullable Ministeriado vocalista) {
+    void alterar(Musica musica, @Nullable Tema tema, @Nullable Tom tom, @Nullable Ministeriado vocalista) {
         this.musica = Objects.requireNonNull(musica, "musica");
-        this.momento = momento;
+        this.tema = tema;
         this.tom = tom;
         this.vocalista = vocalista;
     }
@@ -101,8 +101,8 @@ public class EscalaMusica extends EntidadeAuditavel {
         return musica;
     }
 
-    public @Nullable MomentoLiturgico getMomento() {
-        return momento;
+    public @Nullable Tema getTema() {
+        return tema;
     }
 
     public @Nullable Tom getTom() {

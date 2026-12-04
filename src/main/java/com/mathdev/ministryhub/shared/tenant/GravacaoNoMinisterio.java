@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Grava entidades por ministério num ministério escolhido, dentro da transação em andamento.
  * Usada pelos ouvintes de {@code MinisterioCriado}, que criam os dados padrão do ministério novo
- * (funções na etapa 4, momentos litúrgicos na etapa 6).
+ * (funções na etapa 4, temas na etapa 6).
  *
  * <p><b>Por que uma sessão à parte.</b> A criação de ministério é uma rota global, então a
  * sessão do Hibernate da transação foi aberta com o tenant sentinela ({@code -1}), e o tenant de

@@ -10,7 +10,7 @@
 @ministerio = 1
 @voz = 1
 @violao = 2
-@comunhao = 9
+@conversao = 5
 @ministeriado = 1
 @musica = 1
 @escala = 1
@@ -26,8 +26,8 @@ Content-Type: application/json
 GET {{api}}/funcoes
 X-Ministerio-Id: {{ministerio}}
 
-### 2b. Momentos litúrgicos padrão
-GET {{api}}/momentos
+### 2b. Temas padrão
+GET {{api}}/temas
 X-Ministerio-Id: {{ministerio}}
 
 ### 3. Cadastrar um ministeriado: servo na voz, em preparação no violão
@@ -48,7 +48,7 @@ Content-Type: application/json
 GET {{api}}/ministeriados?nome=ana
 X-Ministerio-Id: {{ministerio}}
 
-### 4. Cadastrar uma música na Comunhão
+### 4. Cadastrar uma música no tema Conversão
 POST {{api}}/musicas
 X-Ministerio-Id: {{ministerio}}
 Content-Type: application/json
@@ -58,7 +58,7 @@ Content-Type: application/json
   "artista": "Franz Gruber",
   "tomOriginal": "G",
   "linkCifra": "https://www.cifraclub.com.br/",
-  "momentoIds": [{{comunhao}}]
+  "temaIds": [{{conversao}}]
 }
 
 ### 4b. Tom em que a Ana canta essa música
@@ -96,7 +96,7 @@ PUT {{api}}/escalas/{{escala}}/musicas
 X-Ministerio-Id: {{ministerio}}
 Content-Type: application/json
 
-[{"musicaId": {{musica}}, "momentoId": {{comunhao}}, "vocalistaId": {{ministeriado}}}]
+[{"musicaId": {{musica}}, "temaId": {{conversao}}, "vocalistaId": {{ministeriado}}}]
 
 ### 5d. Publicar
 POST {{api}}/escalas/{{escala}}/publicar

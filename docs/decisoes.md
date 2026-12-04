@@ -32,7 +32,7 @@ Decidido no MVP 1:
 - Confirmação de presença **registrada pelo coordenador** (sem login); o modelo guarda a origem da confirmação para o link ou o login entrarem depois sem migração.
 - Aviso de conflito de horário, inclusive entre ministérios (sem revelar o outro ministério).
 - Aviso na escala quando uma função ficar só com ministeriados em `PREPARACAO`.
-- Repertório com tom original, tom por vocalista, momento litúrgico, link da cifra e de referência (sem guardar letras). O histórico de execuções sai das escalas.
+- Repertório com tom original, tom por vocalista, temas, link da cifra e de referência (sem guardar letras). O histórico de execuções sai das escalas.
 - LGPD: guardar só os dados necessários (sem telefone); apagar a `Pessoa` quando não sobrar nenhum vínculo dela.
 
 ## 3. Stack [Decidido]
@@ -52,7 +52,7 @@ Decidido no MVP 1:
 
 - **Reescrita** sobre o protótipo: o código antigo (`Usuario`, `Integrante`, `FuncaoMinisterio`) fica preservado na tag `v0-prototipo`; aproveitam-se só o `ProblemType` e o `GlobalExceptionHandler`, corrigidos.
 - **Monólito modular por domínio**, com pacotes por feature (`ministerio`, `funcao`, `ministeriado`, `repertorio`, `escala`, `shared`) e, dentro de cada um, `api`, `application`, `domain` e `infra`.
-- Módulos conversam por eventos quando um não deve depender do outro (ex.: `MinisterioCriado` cria funções e momentos padrão na mesma transação).
+- Módulos conversam por eventos quando um não deve depender do outro (ex.: `MinisterioCriado` cria funções e temas padrão na mesma transação).
 - Nomes de domínio em português sem acento; termos técnicos em inglês.
 - Controllers expõem DTOs (records), nunca entidades. Rotas com prefixo `/api/v1`.
 - Regras de negócio nas entidades e nos serviços.
@@ -79,22 +79,22 @@ Decidido no MVP 1:
 | `Ministeriado` | por ministério | id, ministerioId, pessoaId, status, dataEntrada, observacoes |
 | `Funcao` | por ministério | id, ministerioId, nome, tipo (`VOZ`/`INSTRUMENTO`/`OUTRO`), ativa |
 | `MinisteriadoFuncao` | por ministério | id, ministerioId, ministeriadoId, funcaoId, tipoMinisteriado (`SERVO`/`PREPARACAO`) |
-| `MomentoLiturgico` | por ministério | id, nome, ordem, ativo |
-| `Musica` | por ministério | id, titulo, artista, tomOriginal, linkCifra, linkReferencia, observacoes, ativa, momentos |
+| `Tema` (antes `MomentoLiturgico`) | por ministério | id, nome, ordem, ativo |
+| `Musica` | por ministério | id, titulo, artista, tomOriginal, linkCifra, linkReferencia, observacoes, ativa, temas |
 | `TomVocalista` | por ministério | id, musicaId, ministeriadoId, tom |
 | `Escala` | por ministério | id, titulo, inicio, fim, local, observacoes, status (`RASCUNHO`/`PUBLICADA`/`CANCELADA`) |
 | `EscalaIntegrante` | por ministério | id, escalaId, ministeriadoId, funcoes, confirmacao (`PENDENTE`/`CONFIRMADO`/`RECUSADO`), confirmacaoOrigem, confirmacaoEm, motivoRecusa |
-| `EscalaMusica` | por ministério | id, escalaId, musicaId, ordem, momentoId, tom, vocalistaId |
+| `EscalaMusica` | por ministério | id, escalaId, musicaId, ordem, temaId, tom, vocalistaId |
 | `Usuario` | global (pós-MVP 1) | id, pessoaId, email do login (o mesmo da `Pessoa`) |
 | `UsuarioMinisterio` | por ministério (pós-MVP 1) | usuarioId, ministerioId, papel (`COORDENADOR`/`MINISTERIADO`) |
 
-**Restrições únicas:** `Pessoa.email`; `Ministeriado (ministerio_id, pessoa_id)`; `Funcao (ministerio_id, lower(nome))`; `MinisteriadoFuncao (ministeriado_id, funcao_id)`; `MomentoLiturgico (ministerio_id, lower(nome))`; `Musica` (ministério + título + artista, sem caixa e acentos); `TomVocalista (musica_id, ministeriado_id)`; `EscalaIntegrante (escala_id, ministeriado_id)`; `EscalaMusica (escala_id, ordem)`.
+**Restrições únicas:** `Pessoa.email`; `Ministeriado (ministerio_id, pessoa_id)`; `Funcao (ministerio_id, lower(nome))`; `MinisteriadoFuncao (ministeriado_id, funcao_id)`; `Tema (ministerio_id, lower(nome))`; `Musica` (ministério + título + artista, sem caixa e acentos); `TomVocalista (musica_id, ministeriado_id)`; `EscalaIntegrante (escala_id, ministeriado_id)`; `EscalaMusica (escala_id, ordem)`.
 
 **Decisões de modelagem:**
 - `tipoMinisteriado` fica em `MinisteriadoFuncao`, porque a mesma pessoa pode ser servo numa função e estar em preparação em outra. Por isso `MinisteriadoFuncao` é entidade própria, e `Ministeriado` usa `@OneToMany(cascade = ALL, orphanRemoval = true)`.
 - `Pessoa` é global; `Ministeriado` é o vínculo com um ministério.
 - Sem telefone; o e-mail identifica a pessoa entre ministérios.
-- Funções e momentos litúrgicos como tabela, não enum.
+- Funções e temas como tabela, não enum.
 - Sem flag `can_delete`: a possibilidade de excluir é calculada na hora (`exists`), com FKs `ON DELETE RESTRICT` como rede de segurança.
 - `Tom` é um value object (`^[A-G](#|b)?m?$`), normalizado e gravado como texto.
 - `Escala` é a raiz do agregado de integrantes e músicas. Uma pessoa aparece uma vez por escala, com uma ou mais funções; a confirmação é por integrante.
@@ -104,7 +104,7 @@ Decidido no MVP 1:
 ### Ministério
 1. Sem exclusão: só inativar. Nome não é único.
 2. Sem listagem de todos os ministérios até o login. Até lá, qualquer um cria; com login, quem cria vira `COORDENADOR`.
-3. Funções e momentos litúrgicos padrão criados junto com o ministério.
+3. Funções e temas padrão criados junto com o ministério.
 
 ### Ministeriado
 1. Nome, e-mail e pelo menos uma função são obrigatórios.
@@ -132,8 +132,8 @@ Decidido no MVP 1:
 1. Sem letras, só links (cifra e referência, `http`/`https`).
 2. Música não se repete no ministério (título + artista, sem caixa e acentos).
 3. Tom por vocalista só para ministeriado ativo com função de voz.
-4. Música e momento em uso não são excluídos, só desativados.
-5. Momentos padrão: Entrada, Ato Penitencial, Glória, Salmo, Aclamação, Ofertório, Santo, Cordeiro, Comunhão, Ação de Graças, Final, Louvor, Adoração.
+4. Música e tema em uso não são excluídos, só desativados.
+5. Temas padrão de um ministério novo: Adoração, Cura e Libertação, Avivamento, Espírito Santo, Conversão, Missão/Envio, Perdão/Misericórdia, Marianas. Até os ajustes pós-MVP 1 eram os 13 momentos litúrgicos (Entrada, Glória, Comunhão...), que os ministérios já criados mantêm.
 
 ### Escala
 1. Integrante precisa ser ministeriado ativo, escalado só em funções que são dele e estão ativas.
@@ -148,7 +148,7 @@ Decidido no MVP 1:
 Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista completa e corpos nas specs.
 
 - Globais: `POST /ministerios`, `GET /ministerios/{id}`, `PUT /ministerios/{id}`, `PATCH /ministerios/{id}/status`.
-- Por ministério: `/funcoes`, `/ministeriados`, `/momentos`, `/musicas` (com `/tons/{ministeriadoId}` e `/execucoes`), `/escalas` (com `/publicar`, `/cancelar`, `/integrantes`, `/integrantes/{id}/confirmacao`, `/musicas`).
+- Por ministério: `/funcoes`, `/ministeriados`, `/temas`, `/musicas` (com `/tons/{ministeriadoId}` e `/execucoes`), `/escalas` (com `/publicar`, `/cancelar`, `/integrantes`, `/integrantes/{id}/confirmacao`, `/musicas`).
 - Códigos: 201, 200, 204, 400 (validação), 404, 409 (conflito de regra de negócio).
 
 ## 9. Testes obrigatórios [Decidido]

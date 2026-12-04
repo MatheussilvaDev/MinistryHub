@@ -14,9 +14,9 @@ API para coordenadores de ministérios de música organizarem quem serve, em que
 
 ## O que ela faz
 
-- **Ministérios** isolados entre si: cada um nasce com 6 funções (Voz, Violão, Teclado, Baixo, Bateria, Guitarra) e 13 momentos litúrgicos (Entrada, Glória, Comunhão...).
+- **Ministérios** isolados entre si: cada um nasce com 6 funções (Voz, Violão, Teclado, Baixo, Bateria, Guitarra) e 8 temas (Adoração, Cura e Libertação, Conversão, Marianas...).
 - **Ministeriados** com uma ou mais funções, marcando em cada uma se a pessoa já serve (`SERVO`) ou está em `PREPARACAO`. A mesma pessoa pode estar em vários ministérios sem que um descubra o outro.
-- **Repertório** com tom original, tom por vocalista, momentos litúrgicos e links de cifra e referência. Sem letras, de propósito ([ADR 0009](docs/adr/0009-repertorio-sem-letras-e-tom-por-vocalista.md)).
+- **Repertório** com tom original, tom por vocalista, temas e links de cifra e referência. Sem letras, de propósito ([ADR 0009](docs/adr/0009-repertorio-sem-letras-e-tom-por-vocalista.md)).
 - **Escalas** com integrantes, funções e músicas do dia, publicação, cancelamento, confirmação de presença e o histórico de cada música.
 - **Avisos** na escala, que não bloqueiam: conflito de horário (inclusive com outro ministério, sem revelar qual), função só com gente em preparação, integrante que recusou e ministeriado inativo.
 
@@ -55,13 +55,13 @@ Setas cheias são dependências de código; as tracejadas, eventos publicados na
 erDiagram
     MINISTERIO ||--o{ FUNCAO : tem
     MINISTERIO ||--o{ MINISTERIADO : tem
-    MINISTERIO ||--o{ MOMENTO_LITURGICO : tem
+    MINISTERIO ||--o{ TEMA : tem
     MINISTERIO ||--o{ MUSICA : tem
     MINISTERIO ||--o{ ESCALA : tem
     PESSOA ||--o{ MINISTERIADO : "é, em cada ministério"
     MINISTERIADO ||--|{ MINISTERIADO_FUNCAO : "serve em"
     FUNCAO ||--o{ MINISTERIADO_FUNCAO : ""
-    MUSICA }o--o{ MOMENTO_LITURGICO : "musica_momento"
+    MUSICA }o--o{ TEMA : "musica_tema"
     MUSICA ||--o{ TOM_VOCALISTA : ""
     MINISTERIADO ||--o{ TOM_VOCALISTA : canta
     ESCALA ||--o{ ESCALA_INTEGRANTE : ""
@@ -69,7 +69,7 @@ erDiagram
     ESCALA_INTEGRANTE }o--|{ FUNCAO : "escala_integrante_funcao"
     ESCALA ||--o{ ESCALA_MUSICA : ""
     MUSICA ||--o{ ESCALA_MUSICA : ""
-    MOMENTO_LITURGICO |o--o{ ESCALA_MUSICA : ""
+    TEMA |o--o{ ESCALA_MUSICA : ""
     MINISTERIADO |o--o{ ESCALA_MUSICA : vocalista
 
     MINISTERIO {
@@ -101,7 +101,7 @@ erDiagram
         varchar tipo "VOZ, INSTRUMENTO, OUTRO"
         boolean ativa
     }
-    MOMENTO_LITURGICO {
+    TEMA {
         bigint id PK
         bigint ministerio_id FK
         varchar nome
@@ -139,7 +139,7 @@ erDiagram
         bigint escala_id FK
         bigint musica_id FK
         integer ordem
-        bigint momento_id FK
+        bigint tema_id FK
         varchar tom
         bigint vocalista_id FK
     }
@@ -155,7 +155,7 @@ Só `MINISTERIO` e `PESSOA` são globais; todas as outras tabelas têm `minister
 | [0002](docs/adr/0002-multi-tenancy-coluna-ministerio-id.md) | Multi-tenancy por coluna `ministerio_id` com `@TenantId`, fechado por padrão, sem modo root. |
 | [0003](docs/adr/0003-pessoa-global-e-ministeriado-como-vinculo.md) | `Pessoa` global, identificada pelo e-mail; `Ministeriado` é o vínculo dela com cada ministério. |
 | [0004](docs/adr/0004-ministeriado-funcao-como-entidade.md) | `MinisteriadoFuncao` é entidade, porque o tipo (`SERVO`/`PREPARACAO`) é por função. |
-| [0005](docs/adr/0005-funcoes-como-tabela.md) | Funções e momentos litúrgicos são tabelas por ministério, não enums. |
+| [0005](docs/adr/0005-funcoes-como-tabela.md) | Funções e temas (antes "momentos litúrgicos") são tabelas por ministério, não enums. |
 | [0006](docs/adr/0006-exclusao-calculada-na-hora.md) | Se algo pode ser excluído é calculado na hora, com FK `RESTRICT` como rede de segurança. |
 | [0007](docs/adr/0007-sem-lombok-e-sem-mapstruct.md) | Sem Lombok e sem MapStruct: o código que roda é o código que se lê. |
 | [0008](docs/adr/0008-spring-boot-4-1.md) | Spring Boot 4.1, já que a linha 3.5 saiu do suporte open source. |
@@ -208,7 +208,7 @@ curl -s -X POST http://localhost:8080/api/v1/ministerios \
 {"id": 1, "nome": "Ministério de Música Maranathá", "status": "ATIVO", "criadoEm": "2026-12-04T16:46:49.154839Z"}
 ```
 
-**2. Ver as funções padrão** (e os momentos litúrgicos, em `/momentos`).
+**2. Ver as funções padrão** (e os temas, em `/temas`).
 
 ```bash
 curl -s http://localhost:8080/api/v1/funcoes -H 'X-Ministerio-Id: 1'
@@ -228,13 +228,13 @@ curl -s -X POST http://localhost:8080/api/v1/ministeriados \
                    {"funcaoId": 2, "tipoMinisteriado": "PREPARACAO"}]}'
 ```
 
-**4. Cadastrar uma música** na Comunhão (momento 9) e o tom em que a Ana canta.
+**4. Cadastrar uma música** no tema Conversão (tema 5) e o tom em que a Ana canta.
 
 ```bash
 curl -s -X POST http://localhost:8080/api/v1/musicas \
   -H 'X-Ministerio-Id: 1' -H 'Content-Type: application/json' \
   -d '{"titulo": "Noite de Paz", "artista": "Franz Gruber", "tomOriginal": "G",
-       "linkCifra": "https://www.cifraclub.com.br/", "momentoIds": [9]}'
+       "linkCifra": "https://www.cifraclub.com.br/", "temaIds": [5]}'
 
 curl -s -X PUT http://localhost:8080/api/v1/musicas/1/tons/1 \
   -H 'X-Ministerio-Id: 1' -H 'Content-Type: application/json' \
@@ -255,7 +255,7 @@ curl -s -X POST http://localhost:8080/api/v1/escalas/1/integrantes \
 
 curl -s -X PUT http://localhost:8080/api/v1/escalas/1/musicas \
   -H 'X-Ministerio-Id: 1' -H 'Content-Type: application/json' \
-  -d '[{"musicaId": 1, "momentoId": 9, "vocalistaId": 1}]'
+  -d '[{"musicaId": 1, "temaId": 5, "vocalistaId": 1}]'
 
 curl -s -X POST http://localhost:8080/api/v1/escalas/1/publicar -H 'X-Ministerio-Id: 1'
 ```
@@ -266,7 +266,7 @@ A música entra no tom da Ana (`A`), não no original (`G`), e a escala avisa qu
 {
   "id": 1, "titulo": "Missa de domingo 19h", "status": "PUBLICADA", "realizada": false,
   "integrantes": [{"id": 1, "ministeriadoId": 1, "nome": "Ana Souza", "confirmacao": "PENDENTE", ...}],
-  "musicas": [{"ordem": 1, "titulo": "Noite de Paz", "momento": "Comunhão", "tom": "A", "vocalista": "Ana Souza", ...}],
+  "musicas": [{"ordem": 1, "titulo": "Noite de Paz", "tema": "Conversão", "tom": "A", "vocalista": "Ana Souza", ...}],
   "avisos": [{"tipo": "FUNCAO_SO_PREPARACAO", "mensagem": "A função Violão está só com ministeriados em preparação.", "funcaoId": 2, ...}]
 }
 ```

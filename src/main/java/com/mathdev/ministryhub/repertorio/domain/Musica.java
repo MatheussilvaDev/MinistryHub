@@ -40,12 +40,12 @@ import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
  *
  * <p>Invariantes, garantidas aqui:
  * <ul>
- *   <li>um momento desativado não entra em vínculo novo, mas um vínculo que já existia com ele
+ *   <li>um tema desativado não entra em vínculo novo, mas um vínculo que já existia com ele
  *       continua (a mesma regra das funções do ministeriado);</li>
  *   <li>tom por vocalista só para ministeriado ativo com alguma função de voz, um por vocalista.</li>
  * </ul>
  *
- * <p>Os momentos são um {@code @ManyToMany} simples, porque o vínculo não tem dado próprio; o
+ * <p>Os temas são um {@code @ManyToMany} simples, porque o vínculo não tem dado próprio; o
  * tom por vocalista tem (o tom), por isso é a entidade {@link TomVocalista}.
  */
 @Entity
@@ -92,10 +92,10 @@ public class Musica extends EntidadeAuditavel {
 
     @ManyToMany
     @JoinTable(
-            name = "musica_momento",
+            name = "musica_tema",
             joinColumns = @JoinColumn(name = "musica_id"),
-            inverseJoinColumns = @JoinColumn(name = "momento_id"))
-    private Set<MomentoLiturgico> momentos = new HashSet<>();
+            inverseJoinColumns = @JoinColumn(name = "tema_id"))
+    private Set<Tema> temas = new HashSet<>();
 
     @OneToMany(mappedBy = "musica", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TomVocalista> tonsVocalistas = new ArrayList<>();
@@ -107,33 +107,33 @@ public class Musica extends EntidadeAuditavel {
     /**
      * Nova música, sempre ativa e sem tons por vocalista.
      *
-     * @throws RegraNegocioException se algum momento estiver desativado (409)
+     * @throws RegraNegocioException se algum tema estiver desativado (409)
      */
-    public static Musica criar(DadosMusica dados, Collection<MomentoLiturgico> momentos) {
+    public static Musica criar(DadosMusica dados, Collection<Tema> temas) {
         Musica musica = new Musica();
         musica.ativa = true;
-        musica.alterar(dados, momentos);
+        musica.alterar(dados, temas);
         return musica;
     }
 
     /**
-     * Troca os dados e a lista inteira de momentos, como chegam no {@code PUT}. Os tons por
+     * Troca os dados e a lista inteira de temas, como chegam no {@code PUT}. Os tons por
      * vocalista não mudam. Tudo é conferido antes da primeira alteração: se algo for inválido,
      * nada muda.
      *
-     * @throws RegraNegocioException se um momento novo na lista estiver desativado (409)
+     * @throws RegraNegocioException se um tema novo na lista estiver desativado (409)
      */
-    public void alterar(DadosMusica dados, Collection<MomentoLiturgico> novosMomentos) {
+    public void alterar(DadosMusica dados, Collection<Tema> novosTemas) {
         String tituloValido = tituloValido(dados.titulo());
         String artistaValido = opcional(dados.artista(), ARTISTA_MAX, "Artista");
         String linkCifraValido = link(dados.linkCifra(), "cifra");
         String linkReferenciaValido = link(dados.linkReferencia(), "referência");
         String observacoesValidas = opcional(dados.observacoes(), OBSERVACOES_MAX, "Observações");
-        Objects.requireNonNull(novosMomentos, "novosMomentos");
-        for (MomentoLiturgico momento : novosMomentos) {
-            if (!temMomento(momento) && !momento.isAtivo()) {
+        Objects.requireNonNull(novosTemas, "novosTemas");
+        for (Tema tema : novosTemas) {
+            if (!temTema(tema) && !tema.isAtivo()) {
                 throw new RegraNegocioException(
-                        "O momento " + momento.getNome() + " está desativado e não pode ser vinculado.");
+                        "O tema " + tema.getNome() + " está desativado e não pode ser vinculado.");
             }
         }
 
@@ -143,10 +143,10 @@ public class Musica extends EntidadeAuditavel {
         this.linkCifra = linkCifraValido;
         this.linkReferencia = linkReferenciaValido;
         this.observacoes = observacoesValidas;
-        momentos.removeIf(atual -> novosMomentos.stream().noneMatch(novo -> mesmoMomento(atual, novo)));
-        for (MomentoLiturgico novo : novosMomentos) {
-            if (!temMomento(novo)) {
-                momentos.add(novo);
+        temas.removeIf(atual -> novosTemas.stream().noneMatch(novo -> mesmoTema(atual, novo)));
+        for (Tema novo : novosTemas) {
+            if (!temTema(novo)) {
+                temas.add(novo);
             }
         }
     }
@@ -196,12 +196,12 @@ public class Musica extends EntidadeAuditavel {
                 .findFirst();
     }
 
-    private boolean temMomento(MomentoLiturgico momento) {
-        return momentos.stream().anyMatch(atual -> mesmoMomento(atual, momento));
+    private boolean temTema(Tema tema) {
+        return temas.stream().anyMatch(atual -> mesmoTema(atual, tema));
     }
 
     /** Mesma instância ou mesmo id, como {@code Ministeriado.mesmaFuncao}. */
-    private static boolean mesmoMomento(MomentoLiturgico a, MomentoLiturgico b) {
+    private static boolean mesmoTema(Tema a, Tema b) {
         return a == b || (a.getId() != null && a.getId().equals(b.getId()));
     }
 
@@ -275,9 +275,9 @@ public class Musica extends EntidadeAuditavel {
         return ativa;
     }
 
-    /** Só leitura: os momentos mudam por {@link #alterar}. */
-    public Set<MomentoLiturgico> getMomentos() {
-        return Collections.unmodifiableSet(momentos);
+    /** Só leitura: os temas mudam por {@link #alterar}. */
+    public Set<Tema> getTemas() {
+        return Collections.unmodifiableSet(temas);
     }
 
     /** Só leitura: os tons mudam por {@link #definirTom} e {@link #removerTom}. */

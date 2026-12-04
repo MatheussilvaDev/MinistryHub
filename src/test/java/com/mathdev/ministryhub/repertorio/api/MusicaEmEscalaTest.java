@@ -17,7 +17,7 @@ import com.mathdev.ministryhub.support.Repertorio;
 
 /**
  * Caso 7 da spec da etapa 6 (e 9 da etapa 7), agora com uma escala de verdade: música e
- * momento usados em escala não são excluídos, só desativados.
+ * tema usados em escala não são excluídos, só desativados.
  */
 @AutoConfigureMockMvc
 class MusicaEmEscalaTest extends AbstractIntegrationTest {
@@ -27,18 +27,18 @@ class MusicaEmEscalaTest extends AbstractIntegrationTest {
 
     private String ministerio;
     private String id;
-    private String momento;
+    private String tema;
 
     @BeforeEach
     void criarMusicaEmEscala() {
         ministerio = Ministerios.criar(mvc, "Ministério de Música");
         id = Repertorio.criarMusica(mvc, ministerio, "Ruah", "Amor e Adoração");
         Repertorio.criarMusica(mvc, ministerio, "Santo", "Shalom");
-        momento = Repertorio.idPorNome(mvc, ministerio, "momentos", "Entrada");
+        tema = Repertorio.idPorNome(mvc, ministerio, "temas", "Adoração");
         String escala = Escalas.criar(mvc, ministerio, "Missa", 10);
         assertThat(Escalas.definirMusicas(mvc, ministerio, escala, """
-                [{"musicaId": %s, "momentoId": %s}]
-                """.formatted(id, momento))).hasStatus(HttpStatus.OK);
+                [{"musicaId": %s, "temaId": %s}]
+                """.formatted(id, tema))).hasStatus(HttpStatus.OK);
     }
 
     @Test
@@ -61,9 +61,9 @@ class MusicaEmEscalaTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void excluirMomentoUsadoSoNaEscalaDa409() {
-        assertThat(mvc.delete().uri("/api/v1/momentos/{id}", momento).header(TenantFilter.CABECALHO, ministerio))
+    void excluirTemaUsadoSoNaEscalaDa409() {
+        assertThat(mvc.delete().uri("/api/v1/temas/{id}", tema).header(TenantFilter.CABECALHO, ministerio))
                 .hasStatus(HttpStatus.CONFLICT)
-                .bodyJson().extractingPath("$.detail").isEqualTo("Momento em uso. Desative-o em vez de excluir.");
+                .bodyJson().extractingPath("$.detail").isEqualTo("Tema em uso. Desative-o em vez de excluir.");
     }
 }

@@ -14,7 +14,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import com.mathdev.ministryhub.shared.tenant.TenantFilter;
 
-/** Cria e consulta músicas, momentos e funções pela API nos testes de integração do repertório. */
+/** Cria e consulta músicas, temas e funções pela API nos testes de integração do repertório. */
 public final class Repertorio {
 
     private Repertorio() {
@@ -36,7 +36,7 @@ public final class Repertorio {
         return Ministeriados.campo(resultado, "$.id");
     }
 
-    /** O id, como texto, do momento ou da função com o nome informado (ex.: os padrões "Comunhão" e "Voz"). */
+    /** O id, como texto, do tema ou da função com o nome informado (ex.: os padrões "Conversão" e "Voz"). */
     public static String idPorNome(MockMvcTester mvc, String ministerio, String recurso, String nome) {
         MvcTestResult resultado = mvc.get().uri("/api/v1/" + recurso)
                 .header(TenantFilter.CABECALHO, ministerio)

@@ -11,7 +11,7 @@ import jakarta.persistence.criteria.Subquery;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
 
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 
 /**
@@ -26,13 +26,13 @@ public final class MusicaEspecificacoes {
 
     /**
      * @param busca trecho do título ou do artista, sem diferenciar maiúsculas nem acentos
-     * @param momentoId só as músicas com este momento
+     * @param temaId só as músicas com este tema
      * @param ativa só as ativas, ou só as desativadas
      */
-    public static Specification<Musica> filtradoPor(@Nullable String busca, @Nullable Long momentoId, boolean ativa) {
+    public static Specification<Musica> filtradoPor(@Nullable String busca, @Nullable Long temaId, boolean ativa) {
         Specification<Musica> especificacao = (musica, consulta, cb) -> cb.equal(musica.get("ativa"), ativa);
-        if (momentoId != null) {
-            especificacao = especificacao.and(comMomento(momentoId));
+        if (temaId != null) {
+            especificacao = especificacao.and(comTema(temaId));
         }
         if (busca != null && !busca.isBlank()) {
             especificacao = especificacao.and(comTrecho(busca.strip()));
@@ -44,13 +44,13 @@ public final class MusicaEspecificacoes {
      * {@code exists} numa subconsulta, e não {@code join} na consulta principal, pelo mesmo
      * motivo da listagem de ministeriados: manter uma linha por música na página.
      */
-    private static Specification<Musica> comMomento(Long momentoId) {
+    private static Specification<Musica> comTema(Long temaId) {
         return (musica, consulta, cb) -> {
             Subquery<Long> subconsulta = consulta.subquery(Long.class);
             Root<Musica> mesma = subconsulta.from(Musica.class);
-            Join<Musica, MomentoLiturgico> momento = mesma.join("momentos");
+            Join<Musica, Tema> tema = mesma.join("temas");
             subconsulta.select(mesma.get("id"))
-                    .where(cb.equal(mesma, musica), cb.equal(momento.get("id"), momentoId));
+                    .where(cb.equal(mesma, musica), cb.equal(tema.get("id"), temaId));
             return cb.exists(subconsulta);
         };
     }

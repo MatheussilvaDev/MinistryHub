@@ -21,9 +21,9 @@ import com.mathdev.ministryhub.support.Ministerios;
 import com.mathdev.ministryhub.support.Repertorio;
 
 /**
- * Caso 8 da spec, o teste de isolamento obrigatório de {@code MomentoLiturgico}, {@code Musica}
+ * Caso 8 da spec, o teste de isolamento obrigatório de {@code Tema}, {@code Musica}
  * e {@code TomVocalista}: o ministério B não lista, não lê, não altera, não desativa e não exclui
- * nada do A, e não consegue usar o momento, a música ou o ministeriado do A. Cada tentativa
+ * nada do A, e não consegue usar o tema, a música ou o ministeriado do A. Cada tentativa
  * recebe 404 (ou 409, quando o id vem no corpo), e o banco confere que nada mudou.
  */
 @AutoConfigureMockMvc
@@ -37,7 +37,7 @@ class RepertorioIsolamentoTest extends AbstractIntegrationTest {
 
     private String a;
     private String b;
-    private String momentoDoA;
+    private String temaDoA;
     private String musicaDoA;
     private String vocalistaDoA;
     private String musicaDoB;
@@ -47,12 +47,12 @@ class RepertorioIsolamentoTest extends AbstractIntegrationTest {
     void criarRepertorioDoAEDoB() {
         a = Ministerios.criar(mvc, "Ministério A");
         b = Ministerios.criar(mvc, "Ministério B");
-        momentoDoA = Ministeriados.campo(enviar(a, mvc.post().uri("/api/v1/momentos"), """
+        temaDoA = Ministeriados.campo(enviar(a, mvc.post().uri("/api/v1/temas"), """
                 {"nome": "Abertura", "ordem": 0}
                 """), "$.id");
         musicaDoA = Ministeriados.campo(Repertorio.cadastrarMusica(mvc, a, """
-                {"titulo": "Ruah", "artista": "Amor e Adoração", "momentoIds": [%s]}
-                """.formatted(momentoDoA)), "$.id");
+                {"titulo": "Ruah", "artista": "Amor e Adoração", "temaIds": [%s]}
+                """.formatted(temaDoA)), "$.id");
         vocalistaDoA = Ministeriados.criar(mvc, a, "Maria", Ministeriados.emailUnico("maria"),
                 Repertorio.idPorNome(mvc, a, "funcoes", "Voz"));
         assertThat(Repertorio.definirTom(mvc, a, musicaDoA, vocalistaDoA, "D")).hasStatus(HttpStatus.OK);
@@ -62,43 +62,43 @@ class RepertorioIsolamentoTest extends AbstractIntegrationTest {
                 Repertorio.idPorNome(mvc, b, "funcoes", "Voz"));
     }
 
-    // MomentoLiturgico
+    // Tema
 
     @Test
-    void ministerioBNaoListaNemLeOMomentoDoA() {
-        assertThat(mvc.get().uri("/api/v1/momentos").header(TenantFilter.CABECALHO, b))
-                .bodyJson().extractingPath("$[*].nome").asArray().hasSize(13).doesNotContain("Abertura");
-        assertThat(mvc.get().uri("/api/v1/momentos/{id}", momentoDoA).header(TenantFilter.CABECALHO, b))
+    void ministerioBNaoListaNemLeOTemaDoA() {
+        assertThat(mvc.get().uri("/api/v1/temas").header(TenantFilter.CABECALHO, b))
+                .bodyJson().extractingPath("$[*].nome").asArray().hasSize(8).doesNotContain("Abertura");
+        assertThat(mvc.get().uri("/api/v1/temas/{id}", temaDoA).header(TenantFilter.CABECALHO, b))
                 .hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
-    void ministerioBNaoAlteraNaoDesativaENaoExcluiOMomentoDoA() {
-        assertThat(enviar(b, mvc.put().uri("/api/v1/momentos/{id}", momentoDoA), """
+    void ministerioBNaoAlteraNaoDesativaENaoExcluiOTemaDoA() {
+        assertThat(enviar(b, mvc.put().uri("/api/v1/temas/{id}", temaDoA), """
                 {"nome": "Alterado pelo B", "ordem": 5}
                 """)).hasStatus(HttpStatus.NOT_FOUND);
-        assertThat(enviar(b, mvc.patch().uri("/api/v1/momentos/{id}/status", momentoDoA), """
+        assertThat(enviar(b, mvc.patch().uri("/api/v1/temas/{id}/status", temaDoA), """
                 {"ativo": false}
                 """)).hasStatus(HttpStatus.NOT_FOUND);
-        assertThat(mvc.delete().uri("/api/v1/momentos/{id}", momentoDoA).header(TenantFilter.CABECALHO, b))
+        assertThat(mvc.delete().uri("/api/v1/temas/{id}", temaDoA).header(TenantFilter.CABECALHO, b))
                 .hasStatus(HttpStatus.NOT_FOUND);
 
-        assertThat(jdbc.queryForObject("select nome || ' ' || ativo from momento_liturgico where id = ?",
-                String.class, Long.valueOf(momentoDoA))).isEqualTo("Abertura true");
+        assertThat(jdbc.queryForObject("select nome || ' ' || ativo from tema where id = ?",
+                String.class, Long.valueOf(temaDoA))).isEqualTo("Abertura true");
     }
 
     @Test
-    void ministerioBNaoVinculaOMomentoDoA() {
+    void ministerioBNaoVinculaOTemaDoA() {
         assertThat(Repertorio.cadastrarMusica(mvc, b, """
-                {"titulo": "Alma Missionária", "momentoIds": [%s]}
-                """.formatted(momentoDoA)))
+                {"titulo": "Alma Missionária", "temaIds": [%s]}
+                """.formatted(temaDoA)))
                 .hasStatus(HttpStatus.CONFLICT)
-                .bodyJson().extractingPath("$.detail").isEqualTo("Momento " + momentoDoA + " não encontrado.");
+                .bodyJson().extractingPath("$.detail").isEqualTo("Tema " + temaDoA + " não encontrado.");
     }
 
     @Test
-    void ministerioBNaoFiltraPeloMomentoDoA() {
-        assertThat(mvc.get().uri("/api/v1/musicas?momentoId=" + momentoDoA).header(TenantFilter.CABECALHO, b))
+    void ministerioBNaoFiltraPeloTemaDoA() {
+        assertThat(mvc.get().uri("/api/v1/musicas?temaId=" + temaDoA).header(TenantFilter.CABECALHO, b))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson().extractingPath("$.totalElementos").isEqualTo(0);
     }
@@ -126,7 +126,7 @@ class RepertorioIsolamentoTest extends AbstractIntegrationTest {
 
         assertThat(jdbc.queryForObject("select titulo || ' ' || ativa from musica where id = ?", String.class,
                 Long.valueOf(musicaDoA))).isEqualTo("Ruah true");
-        assertThat(jdbc.queryForObject("select count(*) from musica_momento where musica_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject("select count(*) from musica_tema where musica_id = ?", Integer.class,
                 Long.valueOf(musicaDoA))).isEqualTo(1);
     }
 

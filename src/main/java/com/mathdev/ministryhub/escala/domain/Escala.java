@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 import com.mathdev.ministryhub.funcao.domain.Funcao;
 import com.mathdev.ministryhub.funcao.domain.TipoFuncao;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.shared.domain.EntidadeAuditavel;
@@ -42,7 +42,7 @@ import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
  * <ul>
  *   <li>integrante novo é ministeriado ativo, uma vez só por escala, escalado só em funções que
  *       são dele e estão ativas (uma função desativada depois continua onde já estava);</li>
- *   <li>música e momento desativados não entram na escala (os que já estavam continuam);</li>
+ *   <li>música e tema desativados não entram na escala (os que já estavam continuam);</li>
  *   <li>o vocalista de uma música é integrante com alguma função de voz nesta escala;</li>
  *   <li>o ciclo de vida: rascunho, publicada (com pelo menos um integrante) ou cancelada;</li>
  *   <li>escala cancelada não muda; escala já realizada (o {@code fim} passou) só aceita
@@ -264,7 +264,7 @@ public class Escala extends EntidadeAuditavel {
      *
      * <p>Tudo é conferido antes da primeira alteração: se algo for inválido, nada muda.
      *
-     * @throws RegraNegocioException se a escala não puder mudar, se uma música ou um momento que
+     * @throws RegraNegocioException se a escala não puder mudar, se uma música ou um tema que
      *         ainda não estavam na escala estiverem desativados, ou se o vocalista não for
      *         integrante com função de voz (409)
      */
@@ -283,7 +283,7 @@ public class Escala extends EntidadeAuditavel {
             }
             MusicaEscolhida escolhida = escolhidas.get(i);
             Ministeriado vocalista = vocalistas.get(i);
-            musicas.get(i).alterar(escolhida.musica(), escolhida.momento(), tomDe(escolhida, vocalista), vocalista);
+            musicas.get(i).alterar(escolhida.musica(), escolhida.tema(), tomDe(escolhida, vocalista), vocalista);
         }
         musicas.subList(escolhidas.size(), musicas.size()).clear();
     }
@@ -361,15 +361,15 @@ public class Escala extends EntidadeAuditavel {
             throw new RegraNegocioException(
                     "A música " + musica.getTitulo() + " está desativada e não pode entrar na escala.");
         }
-        MomentoLiturgico momento = escolhida.momento();
-        if (momento != null && !momento.isAtivo() && !temMomento(momento)) {
+        Tema tema = escolhida.tema();
+        if (tema != null && !tema.isAtivo() && !temTema(tema)) {
             throw new RegraNegocioException(
-                    "O momento " + momento.getNome() + " está desativado e não pode entrar na escala.");
+                    "O tema " + tema.getNome() + " está desativado e não pode entrar na escala.");
         }
     }
 
-    private boolean temMomento(MomentoLiturgico momento) {
-        return musicas.stream().anyMatch(atual -> atual.getMomento() != null && mesmoMomento(atual.getMomento(), momento));
+    private boolean temTema(Tema tema) {
+        return musicas.stream().anyMatch(atual -> atual.getTema() != null && mesmoTema(atual.getTema(), tema));
     }
 
     /** O ministeriado do vocalista, que precisa ser integrante com alguma função de voz nesta escala. */
@@ -413,7 +413,7 @@ public class Escala extends EntidadeAuditavel {
         return a == b || (a.getId() != null && a.getId().equals(b.getId()));
     }
 
-    private static boolean mesmoMomento(MomentoLiturgico a, MomentoLiturgico b) {
+    private static boolean mesmoTema(Tema a, Tema b) {
         return a == b || (a.getId() != null && a.getId().equals(b.getId()));
     }
 

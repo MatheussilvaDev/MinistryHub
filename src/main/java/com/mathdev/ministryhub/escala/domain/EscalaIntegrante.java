@@ -61,7 +61,7 @@ public class EscalaIntegrante extends EntidadeAuditavel {
     @JoinColumn(name = "ministeriado_id", nullable = false, updatable = false)
     private Ministeriado ministeriado;
 
-    /** {@code @ManyToMany} simples, como os momentos da música: o vínculo não tem dado próprio. */
+    /** {@code @ManyToMany} simples, como os temas da música: o vínculo não tem dado próprio. */
     @ManyToMany
     @JoinTable(
             name = "escala_integrante_funcao",

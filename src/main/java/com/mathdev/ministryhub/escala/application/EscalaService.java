@@ -39,20 +39,20 @@ import com.mathdev.ministryhub.funcao.domain.Funcao;
 import com.mathdev.ministryhub.funcao.infra.FuncaoRepository;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.infra.MinisteriadoRepository;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
-import com.mathdev.ministryhub.repertorio.infra.MomentoLiturgicoRepository;
+import com.mathdev.ministryhub.repertorio.infra.TemaRepository;
 import com.mathdev.ministryhub.repertorio.infra.MusicaRepository;
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
 
 /**
  * Casos de uso da escala, sempre dentro do ministério da requisição: escala, ministeriado,
- * função, música e momento de outro ministério simplesmente não são encontrados. As regras ficam
+ * função, música e tema de outro ministério simplesmente não são encontrados. As regras ficam
  * na {@link Escala}; aqui ficam as buscas, o relógio e os avisos.
  *
  * <p>Um id que vem na rota e não existe dá 404; um que vem no corpo dá 409, porque o problema
- * está no conteúdo do pedido (como as funções do ministeriado e os momentos da música).
+ * está no conteúdo do pedido (como as funções do ministeriado e os temas da música).
  *
  * <p>Como nos outros serviços, nos métodos que alteram vêm primeiro as consultas e depois as
  * alterações, por causa do flush automático do Hibernate antes de cada consulta. Os métodos
@@ -72,7 +72,7 @@ public class EscalaService {
     private final MinisteriadoRepository ministeriados;
     private final FuncaoRepository funcoes;
     private final MusicaRepository musicas;
-    private final MomentoLiturgicoRepository momentos;
+    private final TemaRepository temas;
     private final ConflitoHorarioEntreMinisteriosConsulta outrosMinisterios;
     private final Clock relogio;
 
@@ -81,14 +81,14 @@ public class EscalaService {
             MinisteriadoRepository ministeriados,
             FuncaoRepository funcoes,
             MusicaRepository musicas,
-            MomentoLiturgicoRepository momentos,
+            TemaRepository temas,
             ConflitoHorarioEntreMinisteriosConsulta outrosMinisterios,
             Clock relogio) {
         this.repositorio = repositorio;
         this.ministeriados = ministeriados;
         this.funcoes = funcoes;
         this.musicas = musicas;
-        this.momentos = momentos;
+        this.temas = temas;
         this.outrosMinisterios = outrosMinisterios;
         this.relogio = relogio;
     }
@@ -200,13 +200,13 @@ public class EscalaService {
     public EscalaDetalhe definirMusicas(Long id, List<MusicaSolicitada> solicitadas) {
         Escala escala = buscarCompleta(id);
         Map<Long, Musica> musicasPorId = musicasDoMinisterio(solicitadas);
-        Map<Long, MomentoLiturgico> momentosPorId = momentosDoMinisterio(solicitadas);
+        Map<Long, Tema> temasPorId = temasDoMinisterio(solicitadas);
 
         List<MusicaEscolhida> escolhidas = new ArrayList<>();
         for (MusicaSolicitada solicitada : solicitadas) {
-            MomentoLiturgico momento = solicitada.momentoId() == null ? null : momentosPorId.get(solicitada.momentoId());
+            Tema tema = solicitada.temaId() == null ? null : temasPorId.get(solicitada.temaId());
             escolhidas.add(new MusicaEscolhida(
-                    musicasPorId.get(solicitada.musicaId()), momento, solicitada.tom(), solicitada.vocalistaId()));
+                    musicasPorId.get(solicitada.musicaId()), tema, solicitada.tom(), solicitada.vocalistaId()));
         }
         escala.definirMusicas(escolhidas, agora());
         return salvo(escala);
@@ -228,7 +228,7 @@ public class EscalaService {
 
     /**
      * A escala com tudo que a resposta e as regras usam, em quatro consultas fixas: integrantes
-     * (com pessoa), as funções deles na escala, as músicas (com momento e vocalista) e as funções
+     * (com pessoa), as funções deles na escala, as músicas (com tema e vocalista) e as funções
      * de cada ministeriado (para o tipo, servo ou em preparação, e as regras de função).
      */
     private Escala buscarCompleta(Long id) {
@@ -309,17 +309,17 @@ public class EscalaService {
         return porId;
     }
 
-    /** Os momentos pedidos (os que vieram preenchidos). Momento de outro ministério: 409. */
-    private Map<Long, MomentoLiturgico> momentosDoMinisterio(List<MusicaSolicitada> solicitadas) {
+    /** Os temas pedidos (os que vieram preenchidos). Tema de outro ministério: 409. */
+    private Map<Long, Tema> temasDoMinisterio(List<MusicaSolicitada> solicitadas) {
         Set<Long> ids = idsSemRepetir(solicitadas.stream()
-                .map(MusicaSolicitada::momentoId)
+                .map(MusicaSolicitada::temaId)
                 .filter(Objects::nonNull)
                 .toList());
-        Map<Long, MomentoLiturgico> porId = momentos.findAllById(ids).stream()
-                .collect(Collectors.toMap(MomentoLiturgico::getId, Function.identity()));
+        Map<Long, Tema> porId = temas.findAllById(ids).stream()
+                .collect(Collectors.toMap(Tema::getId, Function.identity()));
         for (Long id : ids) {
             if (!porId.containsKey(id)) {
-                throw new RegraNegocioException("Momento " + id + " não encontrado.");
+                throw new RegraNegocioException("Tema " + id + " não encontrado.");
             }
         }
         return porId;

@@ -20,7 +20,7 @@ import com.mathdev.ministryhub.funcao.domain.Funcao;
 import com.mathdev.ministryhub.funcao.domain.TipoFuncao;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.domain.TipoMinisteriado;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 
@@ -79,8 +79,8 @@ public record EscalaResponse(
             Long musicaId,
             String titulo,
             @Nullable String artista,
-            @Nullable Long momentoId,
-            @Nullable String momento,
+            @Nullable Long temaId,
+            @Nullable String tema,
             @Schema(description = "O tom em que a música será tocada, já resolvido.")
             @Nullable String tom,
             @Nullable Long vocalistaId,
@@ -147,7 +147,7 @@ public record EscalaResponse(
 
     private static MusicaDaEscala musica(EscalaMusica item) {
         Musica musica = item.getMusica();
-        MomentoLiturgico momento = item.getMomento();
+        Tema tema = item.getTema();
         Tom tom = item.getTom();
         Ministeriado vocalista = item.getVocalista();
         return new MusicaDaEscala(
@@ -155,8 +155,8 @@ public record EscalaResponse(
                 musica.getId(),
                 musica.getTitulo(),
                 musica.getArtista(),
-                momento == null ? null : momento.getId(),
-                momento == null ? null : momento.getNome(),
+                tema == null ? null : tema.getId(),
+                tema == null ? null : tema.getNome(),
                 tom == null ? null : tom.valor(),
                 vocalista == null ? null : vocalista.getId(),
                 vocalista == null ? null : vocalista.getPessoa().getNome(),

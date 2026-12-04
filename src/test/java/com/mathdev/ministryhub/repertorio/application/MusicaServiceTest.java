@@ -21,10 +21,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mathdev.ministryhub.ministeriado.infra.MinisteriadoRepository;
 import com.mathdev.ministryhub.repertorio.domain.DadosMusica;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
-import com.mathdev.ministryhub.repertorio.infra.MomentoLiturgicoRepository;
+import com.mathdev.ministryhub.repertorio.infra.TemaRepository;
 import com.mathdev.ministryhub.repertorio.infra.MusicaRepository;
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
@@ -37,7 +37,7 @@ class MusicaServiceTest {
     private MusicaRepository repositorio;
 
     @Mock
-    private MomentoLiturgicoRepository momentos;
+    private TemaRepository temas;
 
     @Mock
     private MinisteriadoRepository ministeriados;
@@ -50,7 +50,7 @@ class MusicaServiceTest {
 
     @Test
     void criarConfereADuplicidadeComTituloLimpoESemArtistaComoVazio() {
-        when(momentos.findAllById(Set.of())).thenReturn(List.of());
+        when(temas.findAllById(Set.of())).thenReturn(List.of());
         when(repositorio.existeComTituloEArtista("Ruah", "")).thenReturn(false);
         when(repositorio.save(any(Musica.class))).thenAnswer(chamada -> comId(chamada.getArgument(0), 5L));
 
@@ -62,7 +62,7 @@ class MusicaServiceTest {
 
     @Test
     void criarMusicaRepetidaDa409ENaoSalva() {
-        when(momentos.findAllById(Set.of())).thenReturn(List.of());
+        when(temas.findAllById(Set.of())).thenReturn(List.of());
         when(repositorio.existeComTituloEArtista("Ruah", "Amor e Adoração")).thenReturn(true);
 
         assertThatThrownBy(() -> servico.criar(dados("Ruah", " Amor e Adoração "), List.of()))
@@ -72,21 +72,21 @@ class MusicaServiceTest {
     }
 
     @Test
-    void momentoQueNaoEDoMinisterioDa409ComOId() {
-        MomentoLiturgico entrada = comId(MomentoLiturgico.criar("Entrada", 1), 1L);
-        when(momentos.findAllById(Set.of(1L, 99L))).thenReturn(List.of(entrada));
+    void temaQueNaoEDoMinisterioDa409ComOId() {
+        Tema adoracao = comId(Tema.criar("Adoração", 1), 1L);
+        when(temas.findAllById(Set.of(1L, 99L))).thenReturn(List.of(adoracao));
 
         assertThatThrownBy(() -> servico.criar(dados("Ruah", null), List.of(1L, 99L, 1L)))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessage("Momento 99 não encontrado.");
+                .hasMessage("Tema 99 não encontrado.");
         verify(repositorio, never()).save(any());
     }
 
     @Test
     void alterarParaMusicaRepetidaDa409ENaoMexeNaEntidade() {
         Musica musica = comId(Musica.criar(dados("Ruah", null), List.of()), 5L);
-        when(repositorio.buscarComMomentos(5L)).thenReturn(Optional.of(musica));
-        when(momentos.findAllById(Set.of())).thenReturn(List.of());
+        when(repositorio.buscarComTemas(5L)).thenReturn(Optional.of(musica));
+        when(temas.findAllById(Set.of())).thenReturn(List.of());
         when(repositorio.existeOutraComTituloEArtista("Santo", "", 5L)).thenReturn(true);
 
         assertThatThrownBy(() -> servico.alterar(5L, dados(" Santo ", null), List.of()))
@@ -97,7 +97,7 @@ class MusicaServiceTest {
     @Test
     void excluirMusicaEmEscalaDa409ENaoExclui() {
         Musica musica = comId(Musica.criar(dados("Ruah", null), List.of()), 5L);
-        when(repositorio.buscarComMomentos(5L)).thenReturn(Optional.of(musica));
+        when(repositorio.buscarComTemas(5L)).thenReturn(Optional.of(musica));
         when(uso.emEscala(anyCollection())).thenReturn(Set.of(5L));
 
         assertThatThrownBy(() -> servico.excluir(5L))
@@ -108,7 +108,7 @@ class MusicaServiceTest {
 
     @Test
     void tomParaMinisteriadoQueNaoEDoMinisterioDa404() {
-        when(repositorio.buscarComMomentos(5L))
+        when(repositorio.buscarComTemas(5L))
                 .thenReturn(Optional.of(comId(Musica.criar(dados("Ruah", null), List.of()), 5L)));
         when(ministeriados.buscarCompleto(10L)).thenReturn(Optional.empty());
 
@@ -119,7 +119,7 @@ class MusicaServiceTest {
 
     @Test
     void removerTomQueNaoExisteDa404() {
-        when(repositorio.buscarComMomentos(5L))
+        when(repositorio.buscarComTemas(5L))
                 .thenReturn(Optional.of(comId(Musica.criar(dados("Ruah", null), List.of()), 5L)));
 
         assertThatThrownBy(() -> servico.removerTom(5L, 10L))

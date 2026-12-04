@@ -56,7 +56,7 @@ public class OpenApiConfig {
      * springdoc encontra os controllers. As descrições ficam no {@code @Tag} de cada controller.
      */
     private static final List<String> ORDEM_DAS_TAGS = List.of(
-            "Ministérios", "Funções", "Ministeriados", "Momentos litúrgicos", "Músicas", "Escalas");
+            "Ministérios", "Funções", "Ministeriados", "Temas", "Músicas", "Escalas");
 
     private static final String MEDIA_PROBLEMA = "application/problem+json";
 

@@ -6,7 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.mathdev.ministryhub.repertorio.application.MusicaDetalhe;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.repertorio.domain.TomVocalista;
@@ -14,7 +14,7 @@ import com.mathdev.ministryhub.repertorio.domain.TomVocalista;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * A música com os momentos (pela ordem do momento) e os tons por vocalista (pelo nome do
+ * A música com os temas (pela ordem do tema) e os tons por vocalista (pelo nome do
  * vocalista). O tom sai como texto, por exemplo {@code "C#m"}.
  */
 public record MusicaResponse(
@@ -26,12 +26,12 @@ public record MusicaResponse(
         @Nullable String linkReferencia,
         @Nullable String observacoes,
         boolean ativa,
-        List<MomentoDaMusica> momentos,
+        List<TemaDaMusica> temas,
         List<TomDoVocalista> tonsVocalistas,
         @Schema(description = "false se a música está em alguma escala: nesse caso, desative-a.")
         boolean podeExcluir) {
 
-    public record MomentoDaMusica(Long id, String nome) {
+    public record TemaDaMusica(Long id, String nome) {
     }
 
     public record TomDoVocalista(Long ministeriadoId, String nome, String tom) {
@@ -39,9 +39,9 @@ public record MusicaResponse(
 
     static MusicaResponse de(MusicaDetalhe detalhe) {
         Musica musica = detalhe.musica();
-        List<MomentoDaMusica> momentos = musica.getMomentos().stream()
-                .sorted(Comparator.comparingInt(MomentoLiturgico::getOrdem).thenComparing(MomentoLiturgico::getNome))
-                .map(momento -> new MomentoDaMusica(momento.getId(), momento.getNome()))
+        List<TemaDaMusica> temas = musica.getTemas().stream()
+                .sorted(Comparator.comparingInt(Tema::getOrdem).thenComparing(Tema::getNome))
+                .map(tema -> new TemaDaMusica(tema.getId(), tema.getNome()))
                 .toList();
         List<TomDoVocalista> tons = musica.getTonsVocalistas().stream()
                 .map(MusicaResponse::tomDoVocalista)
@@ -57,7 +57,7 @@ public record MusicaResponse(
                 musica.getLinkReferencia(),
                 musica.getObservacoes(),
                 musica.isAtiva(),
-                momentos,
+                temas,
                 tons,
                 detalhe.podeExcluir());
     }

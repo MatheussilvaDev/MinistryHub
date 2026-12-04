@@ -19,14 +19,14 @@ import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
 
 class MusicaTest {
 
-    private final MomentoLiturgico entrada = comId(MomentoLiturgico.criar("Entrada", 1), 1L);
-    private final MomentoLiturgico comunhao = comId(MomentoLiturgico.criar("Comunhão", 9), 2L);
+    private final Tema adoracao = comId(Tema.criar("Adoração", 1), 1L);
+    private final Tema conversao = comId(Tema.criar("Conversão", 9), 2L);
 
     @Test
     void criarLimpaOsTextosEDeixaOpcionaisEmBrancoComoNulos() {
         Musica musica = Musica.criar(
                 new DadosMusica("  Ruah ", "   ", Tom.de("D"), " https://exemplo.com/ruah ", "", "  "),
-                List.of(entrada));
+                List.of(adoracao));
 
         assertThat(musica.getTitulo()).isEqualTo("Ruah");
         assertThat(musica.getArtista()).isNull();
@@ -34,7 +34,7 @@ class MusicaTest {
         assertThat(musica.getLinkReferencia()).isNull();
         assertThat(musica.getObservacoes()).isNull();
         assertThat(musica.isAtiva()).isTrue();
-        assertThat(musica.getMomentos()).containsExactly(entrada);
+        assertThat(musica.getTemas()).containsExactly(adoracao);
     }
 
     @Test
@@ -45,34 +45,34 @@ class MusicaTest {
     }
 
     @Test
-    void momentoDesativadoNaoEntraEmVinculoNovo() {
-        comunhao.desativar();
+    void temaDesativadoNaoEntraEmVinculoNovo() {
+        conversao.desativar();
 
-        assertThatThrownBy(() -> Musica.criar(dados("Ruah", null), List.of(entrada, comunhao)))
+        assertThatThrownBy(() -> Musica.criar(dados("Ruah", null), List.of(adoracao, conversao)))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessage("O momento Comunhão está desativado e não pode ser vinculado.");
+                .hasMessage("O tema Conversão está desativado e não pode ser vinculado.");
     }
 
     @Test
-    void momentoDesativadoQueJaEstavaNaMusicaContinua() {
-        Musica musica = Musica.criar(dados("Ruah", null), List.of(entrada, comunhao));
-        comunhao.desativar();
+    void temaDesativadoQueJaEstavaNaMusicaContinua() {
+        Musica musica = Musica.criar(dados("Ruah", null), List.of(adoracao, conversao));
+        conversao.desativar();
 
-        musica.alterar(dados("Ruah (ao vivo)", null), List.of(comunhao));
+        musica.alterar(dados("Ruah (ao vivo)", null), List.of(conversao));
 
         assertThat(musica.getTitulo()).isEqualTo("Ruah (ao vivo)");
-        assertThat(musica.getMomentos()).containsExactly(comunhao);
+        assertThat(musica.getTemas()).containsExactly(conversao);
     }
 
     @Test
     void alteracaoRecusadaNaoMudaNada() {
-        Musica musica = Musica.criar(dados("Ruah", null), List.of(entrada));
-        comunhao.desativar();
+        Musica musica = Musica.criar(dados("Ruah", null), List.of(adoracao));
+        conversao.desativar();
 
-        assertThatThrownBy(() -> musica.alterar(dados("Outra", null), List.of(comunhao)))
+        assertThatThrownBy(() -> musica.alterar(dados("Outra", null), List.of(conversao)))
                 .isInstanceOf(RegraNegocioException.class);
         assertThat(musica.getTitulo()).isEqualTo("Ruah");
-        assertThat(musica.getMomentos()).containsExactly(entrada);
+        assertThat(musica.getTemas()).containsExactly(adoracao);
     }
 
     @Test

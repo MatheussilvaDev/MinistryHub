@@ -52,7 +52,7 @@ public class MusicaController {
     }
 
     /**
-     * Busca por trecho do título ou do artista, por momento e por situação, ordenada por título.
+     * Busca por trecho do título ou do artista, por tema e por situação, ordenada por título.
      * Sem {@code ativa}, só as ativas: a música desativada some da busca padrão.
      * {@code page} começa em 0; {@code size} fora de 1 a 100 dá 400.
      */
@@ -62,21 +62,21 @@ public class MusicaController {
             parameters = {
                 @Parameter(name = "busca", description = "Trecho do título ou do artista, sem diferenciar "
                         + "maiúsculas e acentos."),
-                @Parameter(name = "momentoId", description = "Só músicas deste momento litúrgico."),
+                @Parameter(name = "temaId", description = "Só músicas deste tema."),
                 @Parameter(name = "ativa", description = "true (padrão) para as ativas, false para as desativadas."),
                 @Parameter(name = "page", description = "Página, começando em 0."),
                 @Parameter(name = "size", description = "Itens por página, de 1 a 100 (padrão 20).")})
     @GetMapping
     PaginaResponse<MusicaResponse> listar(
             @RequestParam(required = false) @Nullable String busca,
-            @RequestParam(required = false) @Nullable Long momentoId,
+            @RequestParam(required = false) @Nullable Long temaId,
             @RequestParam(defaultValue = "true") boolean ativa,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "Deve ser maior ou igual a {value}.") int page,
             @RequestParam(defaultValue = "" + TAMANHO_PADRAO)
             @Min(value = 1, message = "Deve ser maior ou igual a {value}.")
             @Max(value = TAMANHO_MAXIMO, message = "Deve ser menor ou igual a {value}.") int size) {
 
-        return PaginaResponse.de(servico.listar(busca, momentoId, ativa, page, size), MusicaResponse::de);
+        return PaginaResponse.de(servico.listar(busca, temaId, ativa, page, size), MusicaResponse::de);
     }
 
     @Operation(summary = "Busca uma música")
@@ -91,7 +91,7 @@ public class MusicaController {
     @ApiResponse(responseCode = "201", description = "Música criada; o Location aponta para ela.")
     @PostMapping
     ResponseEntity<MusicaResponse> criar(@Valid @RequestBody SalvarMusicaRequest request) {
-        MusicaDetalhe criada = servico.criar(request.paraDados(), request.momentoIdsOuVazia());
+        MusicaDetalhe criada = servico.criar(request.paraDados(), request.temaIdsOuVazia());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(criada.musica().getId())
@@ -101,10 +101,10 @@ public class MusicaController {
 
     @Operation(
             summary = "Altera uma música",
-            description = "Substitui todos os campos, inclusive a lista de momentos.")
+            description = "Substitui todos os campos, inclusive a lista de temas.")
     @PutMapping("/{id}")
     MusicaResponse alterar(@PathVariable Long id, @Valid @RequestBody SalvarMusicaRequest request) {
-        return MusicaResponse.de(servico.alterar(id, request.paraDados(), request.momentoIdsOuVazia()));
+        return MusicaResponse.de(servico.alterar(id, request.paraDados(), request.temaIdsOuVazia()));
     }
 
     @Operation(

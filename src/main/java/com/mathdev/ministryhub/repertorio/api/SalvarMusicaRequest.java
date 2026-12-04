@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * transforma texto em branco em {@code null} nos campos opcionais e normaliza o tom
  * ({@code "c#M"} vira {@code "C#m"}), para que a validação veja o mesmo valor que será gravado.
  *
- * @param momentoIds ausente vale como lista vazia; ids repetidos contam uma vez
+ * @param temaIds ausente vale como lista vazia; ids repetidos contam uma vez
  */
 @Schema(description = "Não há campo de letra, de propósito: a música guarda só links (ADR 0009).")
 public record SalvarMusicaRequest(
@@ -55,8 +55,8 @@ public record SalvarMusicaRequest(
         @Size(max = Musica.OBSERVACOES_MAX, message = "Observações devem ter no máximo {max} caracteres.")
         @Nullable String observacoes,
 
-        @Schema(description = "Momentos litúrgicos em que a música cabe. No PUT, substitui a lista inteira.")
-        @Nullable List<@NotNull(message = "Momento não pode ser nulo.") Long> momentoIds) {
+        @Schema(description = "Temas em que a música cabe. No PUT, substitui a lista inteira.")
+        @Nullable List<@NotNull(message = "Tema não pode ser nulo.") Long> temaIds) {
 
     public SalvarMusicaRequest {
         titulo = titulo == null ? null : titulo.strip();
@@ -71,8 +71,8 @@ public record SalvarMusicaRequest(
         return new DadosMusica(titulo, artista, tom, linkCifra, linkReferencia, observacoes);
     }
 
-    List<Long> momentoIdsOuVazia() {
-        return momentoIds == null ? List.of() : momentoIds;
+    List<Long> temaIdsOuVazia() {
+        return temaIds == null ? List.of() : temaIds;
     }
 
     private static @Nullable String limpo(@Nullable String texto) {
