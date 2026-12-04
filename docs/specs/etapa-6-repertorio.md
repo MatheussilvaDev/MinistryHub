@@ -104,6 +104,19 @@ Integração:
 7. Exclusão com `MusicaUsoVerificador` = `true` → 409.
 8. **Isolamento** de `MomentoLiturgico`, `Musica` e `TomVocalista`.
 
+## Decisões tomadas na execução
+
+- **Unicidade sem acentos**: `unaccent` não é `IMMUTABLE`, então não entra em índice. A `V6` cria `sem_acento(text)` (`unaccent` com o dicionário fixo, `IMMUTABLE`), usada no índice único de música, na checagem do serviço e na busca.
+- **`musica_momento`** sem `ministerio_id` e com as colunas de auditoria em `default now()`, porque o `@ManyToMany` grava só as duas chaves. O isolamento fica com a aplicação e o teste (ver ADR 0009). `tom_vocalista` tem FKs compostas, como `ministeriado_funcao`.
+- **Momento desativado** (regra 3): um vínculo que já existia continua no `PUT`; só um vínculo novo exige momento ativo, como nas funções do ministeriado. Momento de outro ministério ou inexistente: **409** "Momento {id} não encontrado.". `momentoIds` repetidos contam uma vez; ausente vale como lista vazia.
+- **Tom por vocalista**: ministeriado inexistente ou de outro ministério → **404** (vem na rota). Inativo → **409** "Ministeriado inativo não pode ter tom definido.". `DELETE` de tom que não existe → **404** "Este ministeriado não tem tom nesta música.". O `PUT` devolve a música inteira.
+- **Regra 9**: o `MinisteriadoService` publica `MinisteriadoSeraExcluido` antes de excluir, e o `repertorio` remove os tons do ministeriado na mesma transação (`TonsDoMinisteriadoListener`). Assim `ministeriado` não depende de `repertorio`.
+- **Momentos padrão** com listener próprio no `repertorio` (`MomentosPadraoListener`). A sessão filha com o tenant do ministério novo saiu do `FuncoesPadraoListener` para `shared.tenant.GravacaoNoMinisterio`, usada pelos dois.
+- **Links**: até 500 caracteres; validados pela anotação `@LinkHttp` no DTO (erro no próprio campo) e de novo pela entidade.
+- **`ativa`** na busca: sem o parâmetro, só as ativas; `ativa=false` lista as desativadas.
+- **Ordem do momento**: inteiro ≥ 0, obrigatório. A lista sai por `ordem` e depois por nome.
+- **Mensagens 409**: "Esta música já está no repertório." (regra 1), "O momento {nome} está desativado e não pode ser vinculado." (regra 3), "Música usada em escala não pode ser excluída. Desative-a." (regra 5), "Momento em uso. Desative-o em vez de excluir." (regra 8), "Já existe um momento litúrgico com este nome.".
+
 ## Critérios de aceite
 
 - [ ] Testes acima passam no CI.

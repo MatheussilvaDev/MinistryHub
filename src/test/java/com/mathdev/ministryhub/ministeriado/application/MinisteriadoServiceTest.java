@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mathdev.ministryhub.funcao.domain.Funcao;
@@ -30,6 +31,7 @@ import com.mathdev.ministryhub.ministeriado.application.DadosMinisteriado.Funcao
 import com.mathdev.ministryhub.ministeriado.domain.FuncaoAtribuida;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.domain.MinisteriadoFuncao;
+import com.mathdev.ministryhub.ministeriado.domain.MinisteriadoSeraExcluido;
 import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
 import com.mathdev.ministryhub.ministeriado.domain.TipoMinisteriado;
 import com.mathdev.ministryhub.ministeriado.infra.MinisteriadoRepository;
@@ -56,6 +58,9 @@ class MinisteriadoServiceTest {
     @Mock
     private VinculoEscalaVerificador escalas;
 
+    @Mock
+    private ApplicationEventPublisher eventos;
+
     private MinisteriadoService servico;
 
     private final Funcao voz = comId(Funcao.criar("Voz", TipoFuncao.VOZ), 1L);
@@ -63,7 +68,7 @@ class MinisteriadoServiceTest {
 
     @BeforeEach
     void criarServico() {
-        servico = new MinisteriadoService(repositorio, pessoas, funcoes, escalas, RELOGIO);
+        servico = new MinisteriadoService(repositorio, pessoas, funcoes, escalas, eventos, RELOGIO);
     }
 
     @Test
@@ -193,6 +198,7 @@ class MinisteriadoServiceTest {
 
         servico.excluir(10L);
 
+        verify(eventos).publishEvent(new MinisteriadoSeraExcluido(10L));
         verify(repositorio).delete(ministeriado);
         verify(pessoas).delete(maria);
     }
@@ -218,6 +224,7 @@ class MinisteriadoServiceTest {
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessage("Ministeriado vinculado a uma escala não pode ser excluído. Inative-o.");
         verify(repositorio, never()).delete(any(Ministeriado.class));
+        verify(eventos, never()).publishEvent(any(Object.class));
     }
 
     private Ministeriado ministeriadoDe(Pessoa pessoa) {

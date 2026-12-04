@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,6 +22,7 @@ import com.mathdev.ministryhub.funcao.infra.FuncaoRepository;
 import com.mathdev.ministryhub.ministeriado.application.DadosMinisteriado.FuncaoSolicitada;
 import com.mathdev.ministryhub.ministeriado.domain.FuncaoAtribuida;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
+import com.mathdev.ministryhub.ministeriado.domain.MinisteriadoSeraExcluido;
 import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
 import com.mathdev.ministryhub.ministeriado.domain.StatusMinisteriado;
 import com.mathdev.ministryhub.ministeriado.domain.TipoMinisteriado;
@@ -59,6 +61,7 @@ public class MinisteriadoService {
     private final PessoaRepository pessoas;
     private final FuncaoRepository funcoes;
     private final VinculoEscalaVerificador escalas;
+    private final ApplicationEventPublisher eventos;
     private final Clock relogio;
 
     public MinisteriadoService(
@@ -66,11 +69,13 @@ public class MinisteriadoService {
             PessoaRepository pessoas,
             FuncaoRepository funcoes,
             VinculoEscalaVerificador escalas,
+            ApplicationEventPublisher eventos,
             Clock relogio) {
         this.repositorio = repositorio;
         this.pessoas = pessoas;
         this.funcoes = funcoes;
         this.escalas = escalas;
+        this.eventos = eventos;
         this.relogio = relogio;
     }
 
@@ -168,6 +173,9 @@ public class MinisteriadoService {
      * Exclui o ministeriado e as funções dele. A pessoa só é apagada se não for ministeriado de
      * mais nenhum ministério (LGPD: não guardar dados de quem não tem mais vínculo).
      *
+     * <p>Antes, o evento {@link MinisteriadoSeraExcluido} deixa os outros módulos removerem o que
+     * depende do ministeriado (os tons por vocalista, no repertório), na mesma transação.
+     *
      * <p>O primeiro {@code flush} executa o {@code delete} do ministeriado antes da contagem, para
      * que ela não o conte mais. O segundo faz uma violação de FK sair daqui como
      * {@code DataIntegrityViolationException} (409), e não no commit.
@@ -179,6 +187,7 @@ public class MinisteriadoService {
             throw new RegraNegocioException(EM_ESCALA);
         }
 
+        eventos.publishEvent(new MinisteriadoSeraExcluido(id));
         Pessoa pessoa = ministeriado.getPessoa();
         repositorio.delete(ministeriado);
         repositorio.flush();

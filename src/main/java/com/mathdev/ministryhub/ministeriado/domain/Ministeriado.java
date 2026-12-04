@@ -25,6 +25,7 @@ import org.hibernate.annotations.TenantId;
 import org.jspecify.annotations.Nullable;
 
 import com.mathdev.ministryhub.funcao.domain.Funcao;
+import com.mathdev.ministryhub.funcao.domain.TipoFuncao;
 import com.mathdev.ministryhub.shared.domain.EntidadeAuditavel;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
 
@@ -156,6 +157,14 @@ public class Ministeriado extends EntidadeAuditavel {
 
     public boolean isAtivo() {
         return status == StatusMinisteriado.ATIVO;
+    }
+
+    /**
+     * Se alguma função do ministeriado é do tipo informado, ativa ou não. Usado no repertório:
+     * só quem tem função de voz pode ter tom por vocalista.
+     */
+    public boolean temFuncaoDoTipo(TipoFuncao tipo) {
+        return funcoes.stream().anyMatch(vinculo -> vinculo.getFuncao().getTipo() == tipo);
     }
 
     private Optional<MinisteriadoFuncao> vinculoCom(Funcao funcao) {
