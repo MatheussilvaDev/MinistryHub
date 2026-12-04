@@ -121,6 +121,17 @@ Integração (Testcontainers), no mínimo:
 11. **Isolamento**: B não lista, não lê, não altera, não inativa e não exclui ministeriado de A; B não consegue vincular função de A.
 12. Corrida de cadastro com o mesmo e-mail novo em dois ministérios → uma `Pessoa` só (a segunda transação recupera a pessoa após a violação de unicidade, ou responde 409 e o cliente repete; documentar a escolha no PR).
 
+## Decisões tomadas na execução
+
+- **Corrida de cadastro (caso 12)**: a segunda transação **recupera a pessoa**, sem 409. A pessoa é gravada com `insert ... on conflict (email) do nothing` (SQL nativo em `PessoaRepository`, tabela global): o PostgreSQL faz a segunda transação esperar a primeira e não inserir de novo; a busca seguinte encontra a pessoa. Tudo na mesma transação do cadastro, então uma falha depois (função desativada, por exemplo) desfaz a pessoa nova também.
+- **Contagem de vínculos entre ministérios** (regras 12 e 13): `PessoaRepository.contarMinisteriados`, SQL nativo que devolve só um número (ver ADR 0002).
+- **`PUT` sem `dataEntrada`** mantém a data atual (o padrão "hoje" vale só no cadastro). Sem `observacoes`, apaga.
+- **Função repetida** na lista dá 400 com o erro em `errors.funcoesSemRepeticao`.
+- **Mensagens 409**: "Este e-mail já pertence a outra pessoa." (regra 12), "A função {nome} está desativada e não pode ser atribuída." (regra 14), "Ministeriado vinculado a uma escala não pode ser excluído. Inative-o." (regra 3).
+- **FKs compostas** em `ministeriado_funcao` (`(ministeriado_id, ministerio_id)` e `(funcao_id, ministerio_id)`): o banco também recusa vínculo entre ministérios. Para isso a `V5` acrescenta `unique (id, ministerio_id)` em `funcao`.
+- `VinculoEscalaVerificador` recebe vários ids de uma vez (`comEscala(ids)`), para a listagem fazer uma consulta só quando a etapa 7 implementar a porta.
+- `FuncaoUsoVerificadorTemporario` saiu; a porta é implementada por `FuncaoUsoVerificadorPorMinisteriado`.
+
 ## Critérios de aceite
 
 - [ ] Itens confirmados antes do início da etapa (ou ajustados aqui).
