@@ -29,5 +29,9 @@ management:
         include: health
 
 springdoc:
+  # Sem isto, as respostas de sucesso aparecem como */* no Swagger UI.
+  default-produces-media-type: application/json
+  # Caminhos em ordem alfabética no documento e no Swagger UI (/funcoes antes de /funcoes/{id}).
+  writer-with-order-by-keys: true
   swagger-ui:
     path: /swagger-ui.html

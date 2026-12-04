@@ -21,6 +21,8 @@ import com.mathdev.ministryhub.ministeriado.application.DadosMinisteriado.Funcao
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Corpo de {@code POST /ministeriados} e {@code PUT /ministeriados/{id}}. Não tem
  * {@code ministerioId}: o ministério vem do cabeçalho.
@@ -29,21 +31,26 @@ import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
  * como nos outros DTOs. As minúsculas do e-mail ficam com {@link Pessoa#normalizarEmail}.
  */
 public record SalvarMinisteriadoRequest(
+        @Schema(description = "Se já existe uma pessoa com o e-mail, vale o nome dela.", example = "Ana Souza")
         @NotBlank(message = "Nome é obrigatório.")
         @Size(min = Pessoa.NOME_MIN, max = Pessoa.NOME_MAX,
                 message = "Nome deve ter entre {min} e {max} caracteres.")
         String nome,
 
+        @Schema(description = "Identifica a pessoa entre ministérios; gravado em minúsculas.", example = "ana.souza@example.com")
         @NotBlank(message = "E-mail é obrigatório.")
         @Email(message = "E-mail inválido.")
         @Size(max = Pessoa.EMAIL_MAX, message = "E-mail deve ter no máximo {max} caracteres.")
         String email,
 
+        @Schema(description = "Sem ela, hoje.", example = "2025-03-01")
         @Nullable LocalDate dataEntrada,
 
+        @Schema(example = "Disponível só aos domingos.")
         @Size(max = Ministeriado.OBSERVACOES_MAX, message = "Observações devem ter no máximo {max} caracteres.")
         @Nullable String observacoes,
 
+        @Schema(description = "Pelo menos uma, sem repetir. No PUT, substitui a lista inteira.")
         @NotEmpty(message = "Informe pelo menos uma função.")
         List<@NotNull(message = "Função não pode ser nula.") @Valid FuncaoDoMinisteriadoRequest> funcoes) {
 

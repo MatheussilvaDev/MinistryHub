@@ -1,13 +1,13 @@
 # MinistryHub — Decisões de projeto
 
-Atualizado em 03/12/2026. Consolida as decisões sobre o MinistryHub e o MinistryAudio. Esta versão fecha tudo o que estava como Proposto ou Pendente na versão anterior, em quatro grupos revisados pelo Matheus.
+Atualizado em 04/12/2026, na etapa 8 (o backend do MVP 1 está completo). Consolida as decisões sobre o MinistryHub e o MinistryAudio. As decisões de 03/12/2026 fecharam tudo o que estava como Proposto ou Pendente, em quatro grupos revisados pelo Matheus.
 
 Legenda:
 - **[Decidido]**: confirmado explicitamente.
 - **[Adiado]**: fora do MVP 1, com a direção já combinada.
 - **[Pendente]**: ainda precisa ser definido.
 
-Detalhes de execução ficam no [PRD do MVP 1](prd/mvp1-ministryhub.md) e nas [specs por etapa](specs/).
+Detalhes de execução ficam no [PRD do MVP 1](prd/mvp1-ministryhub.md) e nas [specs por etapa](specs/); as decisões de arquitetura, com alternativas e consequências, nos [ADRs](adr/).
 
 ---
 
@@ -67,7 +67,7 @@ Decidido no MVP 1:
 - Cabeçalho ausente ou inválido em rota por ministério → 400; ministério inexistente → 404.
 - **Fechado por padrão**: sem tenant, o resolver devolve um sentinela que não casa com nenhuma linha. O modo "root" do Hibernate não é usado.
 - Ministério inativo: leituras permitidas, escritas → 409.
-- A única consulta entre ministérios é a de conflito de horário da escala, isolada num componente que devolve só um booleano.
+- Só duas consultas atravessam ministérios, ambas em SQL nativo e devolvendo o mínimo: `PessoaRepository.contarMinisteriados` (um número, para as regras da `Pessoa` global) e `ConflitoHorarioEntreMinisteriosConsulta` (sim ou não por pessoa, para o aviso de conflito). Uma terceira precisa de motivo registrado no [ADR 0002](adr/0002-multi-tenancy-coluna-ministerio-id.md).
 - Alternativas descartadas: banco por ministério e schema por ministério.
 
 ## 6. Modelo de dados [Decidido]
@@ -170,7 +170,8 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
   7. escala e confirmação;
   8. documentação;
   9. frontend Angular (repositório separado; spec a escrever).
-- ADRs em `docs/adr/`.
+- Etapas 1 a 7 entregues em 04/12/2026 (PRs #3 a #9); a 8 fecha o backend do MVP 1.
+- ADRs em `docs/adr/` (0001 a 0010).
 - O Matheus revisa linha a linha o núcleo Java.
 
 ## 11. Pendências e adiados

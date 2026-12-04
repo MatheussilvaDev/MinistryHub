@@ -1,7 +1,7 @@
 # ADR 0002 — Multi-tenancy por coluna `ministerio_id`, fechado por padrão
 
 - **Status:** aceito
-- **Data:** 04/12/2026
+- **Data:** 04/12/2026; completado nas etapas 4 a 7 e revisado na etapa 8
 - **Etapa:** 2 (multi-tenancy)
 
 ## Contexto
@@ -28,7 +28,7 @@ Ainda não há login (fica para depois do MVP 1), então o ministério da requis
 - **Banco por ministério**: isolamento mais forte, mas cada ministério novo exige criar banco, rodar migrations e gerenciar conexões separadas. Para dezenas de ministérios pequenos, o custo de operação não compensa.
 - **Schema por ministério**: meio-termo, mas as migrations do Flyway precisam rodar em cada schema e o pool de conexões precisa trocar de schema por requisição. Também não compensa no tamanho atual.
 - **Coluna com filtro manual** (`findByMinisterioId...` em cada repositório): simples de entender, mas depende de cada consulta lembrar do filtro. Um esquecimento vaza dados.
-- **Sem tenant, usar o modo root** em rotas globais e jobs: prático, mas transforma o esquecimento em vazamento. Preferimos o sentinela: o código que precisar cruzar ministérios faz isso de forma explícita e restrita (a única consulta prevista é o conflito de horário da escala, que devolve só um booleano).
+- **Sem tenant, usar o modo root** em rotas globais e jobs: prático, mas transforma o esquecimento em vazamento. Preferimos o sentinela: o código que precisar cruzar ministérios faz isso de forma explícita e restrita (hoje são duas consultas, listadas nas consequências, e cada uma devolve só um número ou um sim ou não).
 
 ## Consequências
 

@@ -11,12 +11,15 @@ import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
 import com.mathdev.ministryhub.ministeriado.domain.StatusMinisteriado;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * O ministeriado com os dados da pessoa e as funções, ordenadas por nome. De propósito, não há
  * nada sobre os outros ministérios da pessoa.
  */
 public record MinisteriadoResponse(
         Long id,
+        @Schema(description = "A pessoa por trás do ministeriado; a mesma em todos os ministérios em que ela está.")
         Long pessoaId,
         String nome,
         String email,
@@ -24,6 +27,7 @@ public record MinisteriadoResponse(
         LocalDate dataEntrada,
         @Nullable String observacoes,
         List<FuncaoDoMinisteriadoResponse> funcoes,
+        @Schema(description = "false se o ministeriado está em alguma escala: nesse caso, inative-o.")
         boolean podeExcluir) {
 
     static MinisteriadoResponse de(MinisteriadoDetalhe detalhe) {

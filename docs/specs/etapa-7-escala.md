@@ -1,6 +1,6 @@
 # Spec — Etapa 7: Escala e confirmação de presença
 
-> Status: **pronta para execução**. Decisões: grupo 4, item 6, e a forma de confirmação sem login (03/12/2026): **o coordenador registra** a confirmação de cada escalado. O modelo já guarda a origem, para que um link por e-mail ou o login entrem depois sem migração.
+> Status: **entregue** no [PR #9](https://github.com/matheussilvadev/ministryhub/pull/9), mergeado em 04/12/2026. Decisões: grupo 4, item 6, e a forma de confirmação sem login (03/12/2026): **o coordenador registra** a confirmação de cada escalado. O modelo já guarda a origem, para que um link por e-mail ou o login entrem depois sem migração.
 > Branch: `claude/project-thread-9bc3h7` · Depende da etapa 6.
 
 ## Objetivo
@@ -43,7 +43,7 @@ Uma pessoa aparece uma vez por escala, podendo ter mais de uma função (ex.: vo
 ### Avisos (não bloqueiam; calculados na hora e devolvidos no campo `avisos`)
 12. **Conflito de horário no mesmo ministério**: o ministeriado está em outra escala não cancelada que se sobrepõe a esta. O aviso cita a outra escala (id, título, início).
 13. **Conflito de horário em outro ministério**: a mesma `Pessoa` está, como ministeriado de outro ministério, numa escala não cancelada que se sobrepõe. O aviso diz só "Esta pessoa já está escalada em outro compromisso neste horário.", **sem revelar o ministério nem a escala**.
-    - Essa é a única consulta que atravessa ministérios. Fica isolada num componente (`ConflitoHorarioEntreMinisteriosConsulta`) com SQL nativo que devolve apenas um booleano por pessoa, e tem teste próprio garantindo que nenhum dado do outro ministério sai dali. Registrar no ADR 0010.
+    - Junto com `PessoaRepository.contarMinisteriados` (etapa 5), é uma das duas consultas que atravessam ministérios. Fica isolada num componente (`ConflitoHorarioEntreMinisteriosConsulta`) com SQL nativo que devolve apenas um booleano por pessoa, e tem teste próprio garantindo que nenhum dado do outro ministério sai dali. Registrar no ADR 0010.
 14. **Função só com gente em preparação**: para cada função presente na escala, se todos os integrantes nela forem `PREPARACAO` naquela função → aviso "A função {nome} está só com ministeriados em preparação."
 15. **Integrante recusou**: aviso listando quem recusou (ajuda a buscar substituto).
 
@@ -137,6 +137,6 @@ Integração:
 
 ## Critérios de aceite
 
-- [ ] Testes acima passam no CI.
-- [ ] A consulta entre ministérios está isolada e testada.
-- [ ] ADR 0010 escrito.
+- [x] Testes acima passam no CI.
+- [x] A consulta entre ministérios está isolada e testada.
+- [x] ADR 0010 escrito.

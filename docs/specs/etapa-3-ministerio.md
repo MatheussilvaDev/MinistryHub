@@ -1,7 +1,7 @@
 # Spec — Etapa 3: Ministério
 
-> Status: **pronta para execução**. Decisões: seções 6 e 8 do documento de decisões + grupo 2 (aprovado em 03/12/2026).
-> Branch: `etapa-3/ministerio` · Depende das etapas 1 e 2.
+> Status: **entregue** no [PR #5](https://github.com/matheussilvadev/ministryhub/pull/5), mergeado em 04/12/2026. Decisões: seções 6 e 8 do documento de decisões + grupo 2 (aprovado em 03/12/2026).
+> Branch: `claude/project-thread-vabmf7` · Depende das etapas 1 e 2.
 
 ## Objetivo
 
@@ -70,5 +70,5 @@ Integração:
 
 ## Critérios de aceite
 
-- [ ] Todos os testes acima passam no CI.
-- [ ] O código antigo de `Ministerio` (unicidade de nome, delete) não volta.
+- [x] Todos os testes acima passam no CI.
+- [x] O código antigo de `Ministerio` (unicidade de nome, delete) não volta.

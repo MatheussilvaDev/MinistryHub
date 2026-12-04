@@ -1,0 +1,132 @@
+# MinistryHub: o fluxo do README, requisição por requisição.
+#
+# Abre no IntelliJ (HTTP Client) e no VS Code (extensão REST Client): clique em "Send Request"
+# acima de cada uma. Com a aplicação rodando (veja "Como rodar" no README).
+#
+# Os ids abaixo são os de um banco novo. Se o seu já tem dados, ajuste as variáveis com os ids
+# que as respostas devolverem. A data da escala precisa estar no futuro.
+
+@api = http://localhost:8080/api/v1
+@ministerio = 1
+@voz = 1
+@violao = 2
+@comunhao = 9
+@ministeriado = 1
+@musica = 1
+@escala = 1
+@integrante = 1
+
+### 1. Criar o ministério (rota global, sem X-Ministerio-Id). O id devolvido é o @ministerio.
+POST {{api}}/ministerios
+Content-Type: application/json
+
+{"nome": "Ministério de Música Maranathá"}
+
+### 2. Funções padrão do ministério
+GET {{api}}/funcoes
+X-Ministerio-Id: {{ministerio}}
+
+### 2b. Momentos litúrgicos padrão
+GET {{api}}/momentos
+X-Ministerio-Id: {{ministerio}}
+
+### 3. Cadastrar um ministeriado: servo na voz, em preparação no violão
+POST {{api}}/ministeriados
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza",
+  "email": "ana.souza@example.com",
+  "funcoes": [
+    {"funcaoId": {{voz}}, "tipoMinisteriado": "SERVO"},
+    {"funcaoId": {{violao}}, "tipoMinisteriado": "PREPARACAO"}
+  ]
+}
+
+### 3b. Listar ministeriados (filtros opcionais: funcaoId, status, tipo, nome, page, size)
+GET {{api}}/ministeriados?nome=ana
+X-Ministerio-Id: {{ministerio}}
+
+### 4. Cadastrar uma música na Comunhão
+POST {{api}}/musicas
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{
+  "titulo": "Noite de Paz",
+  "artista": "Franz Gruber",
+  "tomOriginal": "G",
+  "linkCifra": "https://www.cifraclub.com.br/",
+  "momentoIds": [{{comunhao}}]
+}
+
+### 4b. Tom em que a Ana canta essa música
+PUT {{api}}/musicas/{{musica}}/tons/{{ministeriado}}
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{"tom": "A"}
+
+### 4c. Buscar músicas (busca por título ou artista, sem diferenciar acentos)
+GET {{api}}/musicas?busca=noite
+X-Ministerio-Id: {{ministerio}}
+
+### 5. Criar a escala (nasce em RASCUNHO)
+POST {{api}}/escalas
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{
+  "titulo": "Missa de domingo 19h",
+  "local": "Igreja Matriz",
+  "inicio": "2027-03-07T19:00:00-03:00",
+  "fim": "2027-03-07T21:00:00-03:00"
+}
+
+### 5b. Adicionar a Ana nas duas funções
+POST {{api}}/escalas/{{escala}}/integrantes
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{"ministeriadoId": {{ministeriado}}, "funcaoIds": [{{voz}}, {{violao}}]}
+
+### 5c. Definir as músicas (a posição na lista é a ordem; sem tom, vale o do vocalista)
+PUT {{api}}/escalas/{{escala}}/musicas
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+[{"musicaId": {{musica}}, "momentoId": {{comunhao}}, "vocalistaId": {{ministeriado}}}]
+
+### 5d. Publicar
+POST {{api}}/escalas/{{escala}}/publicar
+X-Ministerio-Id: {{ministerio}}
+
+### 6. Registrar a confirmação de presença
+PATCH {{api}}/escalas/{{escala}}/integrantes/{{integrante}}/confirmacao
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{"status": "CONFIRMADO"}
+
+### 6b. A escala inteira, com os avisos
+GET {{api}}/escalas/{{escala}}
+X-Ministerio-Id: {{ministerio}}
+
+### 6c. Próximas escalas
+GET {{api}}/escalas
+X-Ministerio-Id: {{ministerio}}
+
+### 7. Erro: rota por ministério sem o cabeçalho (400)
+GET {{api}}/escalas/{{escala}}
+
+### 7b. Erro: validação, com a mensagem de cada campo (400)
+POST {{api}}/funcoes
+X-Ministerio-Id: {{ministerio}}
+Content-Type: application/json
+
+{"nome": ""}
+
+### 7c. Erro: excluir uma escala publicada; ela só pode ser cancelada (409)
+DELETE {{api}}/escalas/{{escala}}
+X-Ministerio-Id: {{ministerio}}

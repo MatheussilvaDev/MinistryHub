@@ -1,7 +1,7 @@
 # Spec — Etapa 6: Repertório
 
-> Status: **pronta para execução**. Decisões: grupo 4, item 5 (aprovado em 03/12/2026).
-> Branch: `etapa-6/repertorio` · Depende da etapa 5.
+> Status: **entregue** no [PR #8](https://github.com/matheussilvadev/ministryhub/pull/8), mergeado em 04/12/2026. Decisões: grupo 4, item 5 (aprovado em 03/12/2026).
+> Branch: `claude/project-thread-rfcf36` · Depende da etapa 5.
 
 ## Objetivo
 
@@ -119,6 +119,6 @@ Integração:
 
 ## Critérios de aceite
 
-- [ ] Testes acima passam no CI.
-- [ ] Nenhum campo de letra.
-- [ ] ADR 0009 escrito.
+- [x] Testes acima passam no CI.
+- [x] Nenhum campo de letra.
+- [x] ADR 0009 escrito.
