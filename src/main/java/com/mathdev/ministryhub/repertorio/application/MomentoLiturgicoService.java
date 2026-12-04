@@ -25,10 +25,13 @@ public class MomentoLiturgicoService {
 
     private final MomentoLiturgicoRepository repositorio;
     private final MusicaRepository musicas;
+    private final MomentoUsoVerificador escalas;
 
-    public MomentoLiturgicoService(MomentoLiturgicoRepository repositorio, MusicaRepository musicas) {
+    public MomentoLiturgicoService(
+            MomentoLiturgicoRepository repositorio, MusicaRepository musicas, MomentoUsoVerificador escalas) {
         this.repositorio = repositorio;
         this.musicas = musicas;
+        this.escalas = escalas;
     }
 
     /** Todos os momentos, ou só os ativos ou só os desativados, pela ordem e depois pelo nome. */
@@ -81,14 +84,14 @@ public class MomentoLiturgicoService {
     }
 
     /**
-     * Momento usado por alguma música não é excluído: o cliente deve desativá-lo. A FK de
-     * {@code musica_momento} é a rede de segurança; o {@code flush} faz uma violação dela sair
-     * daqui como {@code DataIntegrityViolationException} (409).
+     * Momento usado por alguma música ou numa escala não é excluído: o cliente deve desativá-lo.
+     * As FKs de {@code musica_momento} e {@code escala_musica} são a rede de segurança; o
+     * {@code flush} faz uma violação delas sair daqui como {@code DataIntegrityViolationException} (409).
      */
     @Transactional
     public void excluir(Long id) {
         MomentoLiturgico momento = buscar(id);
-        if (musicas.existeComMomento(id)) {
+        if (musicas.existeComMomento(id) || escalas.emEscala(id)) {
             throw new RegraNegocioException(MOMENTO_EM_USO);
         }
         repositorio.delete(momento);
