@@ -169,7 +169,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
   6. repertório;
   7. escala e confirmação;
   8. documentação;
-  9. frontend Angular (repositório separado; spec a escrever).
+  9. frontend Angular (repositório separado; spec em [`specs/etapa-9-frontend.md`](specs/etapa-9-frontend.md)).
 - Etapas 1 a 7 entregues em 04/12/2026 (PRs #3 a #9); a 8 fecha o backend do MVP 1.
 - ADRs em `docs/adr/` (0001 a 0010).
 - O Matheus revisa linha a linha o núcleo Java.
@@ -180,7 +180,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
 - **Convite do ministeriado** [Adiado, pós-MVP 1]: link por e-mail para definir a senha (Mailpit local, serviço gratuito em produção).
 - **Confirmação pelo próprio escalado** [Adiado, pós-MVP 1]: por link ou app.
 - **Agenda** [Adiado, pós-MVP 1]: link `.ics`, sem OAuth.
-- **Frontend** [Pendente]: escopo das telas e spec.
+- **Frontend** [Decidido]: grupo 5 aprovado em 04/12/2026 (Angular 22, Material, mobile-first); escopo das telas na [spec da etapa 9](specs/etapa-9-frontend.md).
 - **Hospedagem** [Pendente]: decidir antes do primeiro deploy (cenários na seção 12). Até o login, não expor a API sem proteção na frente.
 
 ---
