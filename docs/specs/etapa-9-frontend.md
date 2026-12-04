@@ -140,6 +140,7 @@ Projeto criado com o Angular CLI, layout mobile-first (barra superior com o mini
 
 - `npm run api:tipos` baixa `http://localhost:8080/v3/api-docs` e gera `src/app/api/schema.d.ts` com `openapi-typescript`. O arquivo é versionado.
 - No CI, o job de e2e já sobe o backend; ele regera os tipos e falha se o `schema.d.ts` mudou (`git diff --exit-code`), para o frontend não ficar para trás do backend sem ninguém perceber.
+- Para os tipos saírem certos, o backend marca no OpenAPI os campos obrigatórios e os que aceitam `null` (`CamposDosRecordsNaDocumentacao`, acrescentado no bloco 9a): todo componente de `record` é obrigatório, menos os `@Nullable`. Sem isso, o springdoc deixava todo campo de resposta opcional (`id?: number`).
 
 ## Testes
 

@@ -71,6 +71,19 @@ class DocumentacaoDaApiTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void camposDeRecordSaoObrigatoriosMenosOsNullable() {
+        List<String> obrigatoriosDaEscala = JsonPath.read(documento, "$.components.schemas.EscalaResponse.required");
+        List<String> tiposDoLocal = JsonPath.read(documento, "$.components.schemas.EscalaResponse.properties.local.type");
+        List<String> obrigatoriosDaMusica = JsonPath.read(documento,
+                "$.components.schemas.MusicaDaEscalaRequest.required");
+
+        assertThat(obrigatoriosDaEscala).contains("id", "titulo", "inicio", "integrantes", "avisos")
+                .doesNotContain("local", "observacoes");
+        assertThat(tiposDoLocal).containsExactlyInAnyOrder("string", "null");
+        assertThat(obrigatoriosDaMusica).containsExactly("musicaId");
+    }
+
+    @Test
     void errosApontamParaRespostasProblemDetailComExemplos() {
         Map<String, Object> respostas = JsonPath.read(documento, "$.paths['/api/v1/funcoes'].post.responses");
         Map<String, Object> exemplos409 = JsonPath.read(documento,
