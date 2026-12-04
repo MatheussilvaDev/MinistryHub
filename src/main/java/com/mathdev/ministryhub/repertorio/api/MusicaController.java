@@ -27,10 +27,17 @@ import com.mathdev.ministryhub.repertorio.application.MusicaService;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.shared.api.PaginaResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Rotas por ministério: exigem o cabeçalho {@code X-Ministerio-Id} (ver {@code TenantFilter}).
  * Escrita em ministério inativo recebe 409 no próprio filtro, antes de chegar aqui.
  */
+@Tag(name = "Músicas", description = "Repertório do ministério: sem letras, só links de cifra e referência, "
+        + "com tom original e tom por vocalista.")
 @RestController
 @RequestMapping("/musicas")
 public class MusicaController {
@@ -49,6 +56,16 @@ public class MusicaController {
      * Sem {@code ativa}, só as ativas: a música desativada some da busca padrão.
      * {@code page} começa em 0; {@code size} fora de 1 a 100 dá 400.
      */
+    @Operation(
+            summary = "Busca músicas",
+            description = "Ordenado por título.",
+            parameters = {
+                @Parameter(name = "busca", description = "Trecho do título ou do artista, sem diferenciar "
+                        + "maiúsculas e acentos."),
+                @Parameter(name = "momentoId", description = "Só músicas deste momento litúrgico."),
+                @Parameter(name = "ativa", description = "true (padrão) para as ativas, false para as desativadas."),
+                @Parameter(name = "page", description = "Página, começando em 0."),
+                @Parameter(name = "size", description = "Itens por página, de 1 a 100 (padrão 20).")})
     @GetMapping
     PaginaResponse<MusicaResponse> listar(
             @RequestParam(required = false) @Nullable String busca,
@@ -62,11 +79,16 @@ public class MusicaController {
         return PaginaResponse.de(servico.listar(busca, momentoId, ativa, page, size), MusicaResponse::de);
     }
 
+    @Operation(summary = "Busca uma música")
     @GetMapping("/{id}")
     MusicaResponse buscar(@PathVariable Long id) {
         return MusicaResponse.de(servico.buscar(id));
     }
 
+    @Operation(
+            summary = "Cadastra uma música",
+            description = "Título e artista não se repetem no ministério (sem diferenciar maiúsculas e acentos): 409.")
+    @ApiResponse(responseCode = "201", description = "Música criada; o Location aponta para ela.")
     @PostMapping
     ResponseEntity<MusicaResponse> criar(@Valid @RequestBody SalvarMusicaRequest request) {
         MusicaDetalhe criada = servico.criar(request.paraDados(), request.momentoIdsOuVazia());
@@ -77,16 +99,25 @@ public class MusicaController {
         return ResponseEntity.created(location).body(MusicaResponse.de(criada));
     }
 
+    @Operation(
+            summary = "Altera uma música",
+            description = "Substitui todos os campos, inclusive a lista de momentos.")
     @PutMapping("/{id}")
     MusicaResponse alterar(@PathVariable Long id, @Valid @RequestBody SalvarMusicaRequest request) {
         return MusicaResponse.de(servico.alterar(id, request.paraDados(), request.momentoIdsOuVazia()));
     }
 
+    @Operation(
+            summary = "Ativa ou desativa uma música",
+            description = "Música desativada some da busca padrão e não entra em escalas novas.")
     @PatchMapping("/{id}/status")
     MusicaResponse alterarStatus(@PathVariable Long id, @Valid @RequestBody AlterarStatusMusicaRequest request) {
         return MusicaResponse.de(servico.alterarStatus(id, request.ativa()));
     }
 
+    @Operation(
+            summary = "Exclui uma música",
+            description = "Música usada em alguma escala não é excluída (409): desative-a.")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void excluir(@PathVariable Long id) {
@@ -94,6 +125,9 @@ public class MusicaController {
     }
 
     /** Cria ou troca o tom do vocalista na música; nos dois casos, 200 com a música inteira. */
+    @Operation(
+            summary = "Define o tom de um vocalista",
+            description = "Cria ou troca o tom. Só para ministeriado ativo com alguma função de voz (409).")
     @PutMapping("/{id}/tons/{ministeriadoId}")
     MusicaResponse definirTom(
             @PathVariable Long id, @PathVariable Long ministeriadoId,
@@ -101,6 +135,7 @@ public class MusicaController {
         return MusicaResponse.de(servico.definirTom(id, ministeriadoId, Tom.de(request.tom())));
     }
 
+    @Operation(summary = "Remove o tom de um vocalista")
     @DeleteMapping("/{id}/tons/{ministeriadoId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removerTom(@PathVariable Long id, @PathVariable Long ministeriadoId) {
