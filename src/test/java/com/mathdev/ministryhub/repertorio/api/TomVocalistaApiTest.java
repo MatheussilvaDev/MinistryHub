@@ -58,6 +58,34 @@ class TomVocalistaApiTest extends AbstractIntegrationTest {
         assertThat(tonsNoBanco()).isEqualTo(1);
     }
 
+    /**
+     * Momentos e tons vinham na mesma consulta, e cada tom se repetia uma vez por momento na
+     * resposta (produto cartesiano de duas coleções).
+     */
+    @Test
+    void musicaComVariosMomentosNaoRepeteOsTons() {
+        String entrada = Repertorio.idPorNome(mvc, ministerio, "momentos", "Entrada");
+        String comunhao = Repertorio.idPorNome(mvc, ministerio, "momentos", "Comunhão");
+        String final_ = Repertorio.idPorNome(mvc, ministerio, "momentos", "Final");
+        String comMomentos = Ministeriados.campo(Repertorio.cadastrarMusica(mvc, ministerio,
+                "{\"titulo\": \"Noite de Paz\", \"momentoIds\": [" + entrada + ", " + comunhao + ", "
+                        + final_ + "]}"), "$.id");
+        String joao = Ministeriados.criar(mvc, ministerio, "João", Ministeriados.emailUnico("joao"),
+                Repertorio.idPorNome(mvc, ministerio, "funcoes", "Voz"));
+        assertThat(Repertorio.definirTom(mvc, ministerio, comMomentos, maria, "D")).hasStatus(HttpStatus.OK);
+
+        MvcTestResult segundo = Repertorio.definirTom(mvc, ministerio, comMomentos, joao, "G");
+        assertThat(segundo).bodyJson().extractingPath("$.tonsVocalistas[*].tom").asArray()
+                .containsExactlyInAnyOrder("D", "G");
+
+        MvcTestResult lido = mvc.get().uri("/api/v1/musicas/{id}", comMomentos)
+                .header(TenantFilter.CABECALHO, ministerio)
+                .exchange();
+        assertThat(lido).bodyJson().extractingPath("$.tonsVocalistas[*].tom").asArray()
+                .containsExactlyInAnyOrder("D", "G");
+        assertThat(lido).bodyJson().extractingPath("$.momentos").asArray().hasSize(3);
+    }
+
     @Test
     void ministeriadoSemFuncaoDeVozDa409() {
         assertThat(Repertorio.definirTom(mvc, ministerio, musica, paulo, "D"))

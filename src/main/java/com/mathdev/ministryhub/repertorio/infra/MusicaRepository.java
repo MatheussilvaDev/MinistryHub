@@ -21,18 +21,11 @@ import com.mathdev.ministryhub.repertorio.domain.Musica;
 public interface MusicaRepository extends JpaRepository<Musica, Long>, JpaSpecificationExecutor<Musica> {
 
     /**
-     * Uma música com os momentos e os tons por vocalista (com o ministeriado e a pessoa de cada
-     * um), numa consulta só. Só uma das coleções é lista, então o Hibernate aceita buscar as duas.
+     * Uma música com os momentos. Os tons vêm em seguida, por {@link #carregarTons}: buscar as
+     * duas coleções na mesma consulta repetia cada tom uma vez por momento (produto cartesiano).
      */
-    @Query("""
-            select m from Musica m
-            left join fetch m.momentos
-            left join fetch m.tonsVocalistas t
-            left join fetch t.ministeriado mi
-            left join fetch mi.pessoa
-            where m.id = :id
-            """)
-    Optional<Musica> buscarCompleta(Long id);
+    @Query("select m from Musica m left join fetch m.momentos where m.id = :id")
+    Optional<Musica> buscarComMomentos(Long id);
 
     /**
      * Segunda consulta da listagem: os momentos das músicas da página. Como elas já estão na
