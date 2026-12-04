@@ -126,6 +126,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void violacaoDeChaveEstrangeiraNoBancoDevolve409() {
+        MvcTestResult resultado = mvc.get().uri("/api/v1/teste/chave-estrangeira").exchange();
+
+        assertProblema(resultado, ProblemType.CONFLITO, "/api/v1/teste/chave-estrangeira");
+        assertThat(resultado).bodyJson().extractingPath("$.detail")
+                .isEqualTo("O registro está vinculado a outros dados.");
+    }
+
+    @Test
+    void outraViolacaoDeIntegridadeDevolve500() {
+        assertProblema(mvc.get().uri("/api/v1/teste/nao-nulo").exchange(), ProblemType.ERRO_INTERNO, "/api/v1/teste/nao-nulo");
+    }
+
+    @Test
     void erroInesperadoDevolve500SemExporDetalhesInternos() {
         MvcTestResult resultado = mvc.get().uri("/api/v1/teste/500").exchange();
 
@@ -172,6 +186,18 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/unicidade")
         void unicidade() {
             SQLException causa = new SQLException("duplicate key value violates unique constraint", "23505");
+            throw new DataIntegrityViolationException("could not execute statement", causa);
+        }
+
+        @GetMapping("/chave-estrangeira")
+        void chaveEstrangeira() {
+            SQLException causa = new SQLException("update or delete violates foreign key constraint", "23503");
+            throw new DataIntegrityViolationException("could not execute statement", causa);
+        }
+
+        @GetMapping("/nao-nulo")
+        void naoNulo() {
+            SQLException causa = new SQLException("null value violates not-null constraint", "23502");
             throw new DataIntegrityViolationException("could not execute statement", causa);
         }
     }

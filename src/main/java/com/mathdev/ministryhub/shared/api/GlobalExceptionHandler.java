@@ -40,6 +40,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /** Código SQLSTATE do PostgreSQL para violação de restrição única. */
     private static final String SQLSTATE_UNIQUE_VIOLATION = "23505";
 
+    /** Código SQLSTATE do PostgreSQL para violação de chave estrangeira. */
+    private static final String SQLSTATE_FOREIGN_KEY_VIOLATION = "23503";
+
     private static final URI SEM_TIPO = URI.create("about:blank");
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
@@ -59,13 +62,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * Rede de segurança: o normal é o serviço verificar a unicidade antes de salvar.
-     * Se duas requisições concorrentes passarem pela verificação, o banco barra a segunda.
+     * Rede de segurança para as regras que o serviço já confere antes de gravar:
+     * <ul>
+     *   <li>unicidade: se duas requisições concorrentes passarem pela verificação, o banco barra a segunda;</li>
+     *   <li>chave estrangeira: excluir um registro que outro ainda referencia (por exemplo, uma função
+     *       vinculada a um ministeriado) é barrado pelo {@code ON DELETE RESTRICT}.</li>
+     * </ul>
+     * As duas viram 409 com mensagem genérica; a mensagem específica vem da checagem do serviço.
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
-        if (isViolacaoDeUnicidade(ex)) {
+        String sqlState = sqlState(ex);
+        if (SQLSTATE_UNIQUE_VIOLATION.equals(sqlState)) {
             return ProblemType.CONFLITO.toProblem("Já existe um registro com esses dados.");
+        }
+        if (SQLSTATE_FOREIGN_KEY_VIOLATION.equals(sqlState)) {
+            return ProblemType.CONFLITO.toProblem("O registro está vinculado a outros dados.");
         }
         return erroInterno(ex);
     }
@@ -151,12 +163,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem.getType() == null || SEM_TIPO.equals(problem.getType());
     }
 
-    private static boolean isViolacaoDeUnicidade(Throwable ex) {
+    /** O SQLSTATE da primeira {@link SQLException} na cadeia de causas, ou {@code null} se não houver. */
+    private static @Nullable String sqlState(Throwable ex) {
         for (Throwable causa = ex; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && SQLSTATE_UNIQUE_VIOLATION.equals(sql.getSQLState())) {
-                return true;
+            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
+                return sql.getSQLState();
             }
         }
-        return false;
+        return null;
     }
 }
