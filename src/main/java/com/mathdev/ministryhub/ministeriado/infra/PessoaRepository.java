@@ -42,9 +42,9 @@ public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
     /**
      * Em quantos ministérios a pessoa é ministeriado, <b>somando todos os ministérios</b>.
      *
-     * <p>É a única consulta que atravessa ministérios de propósito, e por isso é SQL nativo:
-     * uma consulta JPA em {@code Ministeriado} seria filtrada pelo ministério da requisição e
-     * contaria só ele. Devolve apenas um número, nunca quais são os outros ministérios.
+     * <p>Atravessa ministérios de propósito, como a {@code ConflitoHorarioEntreMinisteriosConsulta}
+     * da escala, e por isso é SQL nativo: uma consulta JPA em {@code Ministeriado} seria filtrada
+     * pelo ministério da requisição e contaria só ele. Devolve apenas um número, nunca quais são os outros ministérios.
      * Usada para decidir se os dados da pessoa podem ser editados e se ela deve ser apagada
      * (ver ADR 0002).
      */

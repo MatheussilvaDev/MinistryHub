@@ -9,8 +9,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * <b>A única consulta que atravessa ministérios</b> (ver ADR 0002 e ADR 0010): quais pessoas,
- * entre as informadas, estão numa escala de <b>outro</b> ministério no mesmo horário.
+ * <b>Uma das duas consultas que atravessam ministérios</b> (a outra é
+ * {@code PessoaRepository.contarMinisteriados}; ver ADR 0002 e ADR 0010): quais pessoas, entre
+ * as informadas, estão numa escala de <b>outro</b> ministério no mesmo horário.
  *
  * <p>Serve ao aviso {@code CONFLITO_HORARIO_OUTRO_MINISTERIO}. Para não revelar nada do outro
  * ministério, a resposta é só um sim ou não por pessoa: devolve o subconjunto dos ids recebidos,
