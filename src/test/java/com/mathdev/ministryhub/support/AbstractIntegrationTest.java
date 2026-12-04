@@ -2,6 +2,7 @@ package com.mathdev.ministryhub.support;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
@@ -11,8 +12,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * classes de teste da execução (o Spring também reaproveita o contexto entre elas).
  * O Testcontainers remove o container ao fim da JVM. {@link ServiceConnection} faz o
  * Spring Boot apontar o datasource para o container, sem precisar de propriedades.
+ *
+ * <p>O perfil {@code test} acrescenta as migrations de {@code db/migration-test}, com tabelas
+ * que só existem nos testes (como a {@code nota_teste} do teste de isolamento).
  */
 @SpringBootTest
+@ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
     @ServiceConnection
