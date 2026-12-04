@@ -1,6 +1,6 @@
 # Spec — Etapa 9: Frontend Angular
 
-> Status: **em revisão**. Decisões: grupo 4 (frontend Angular em repositório separado) e o grupo 5, abaixo (⏳ aguardando aprovação).
+> Status: **em revisão**. Decisões: grupo 4 (frontend Angular em repositório separado) e o grupo 5, abaixo (aprovado em 04/12/2026).
 > Repositório: `MatheussilvaDev/ministryhub-web` (a criar) · Depende das etapas 1 a 8 (backend do MVP 1 completo).
 
 ## Objetivo
@@ -9,7 +9,9 @@ Dar ao coordenador do ministério uma interface web para tudo o que a API do MVP
 
 Também é portfólio: o código precisa ser lido e revisado com a mesma facilidade do backend.
 
-## Decisões (grupo 5) ⏳
+O coordenador vai usar o sistema **principalmente no celular**, muitas vezes na própria igreja, antes ou durante o ensaio. Por isso toda tela é desenhada primeiro para o celular e só depois ampliada para o computador.
+
+## Decisões (grupo 5, aprovado em 04/12/2026)
 
 | # | Tema | Decisão proposta |
 |---|---|---|
@@ -22,7 +24,7 @@ Também é portfólio: o código precisa ser lido e revisado com a mesma facilid
 | 7 | Ordem | Um PR por bloco: 9a base, 9b funções e momentos, 9c ministeriados, 9d repertório, 9e escalas. |
 | 8 | Testes | Vitest (unitários de serviços e componentes) + Playwright (e2e do fluxo principal contra o backend real em Docker). |
 | 9 | CORS e execução | Mesma origem: proxy do `ng serve` em dev e nginx no container. O backend não ganha configuração de CORS. Sem hospedagem no MVP 1. |
-| 10 | Interface | Português, datas pt-BR no fuso `America/Sao_Paulo`, layout que funciona no celular. |
+| 10 | Interface | **Mobile-first**: o uso principal é no celular (ver a seção abaixo). Português, datas pt-BR no fuso `America/Sao_Paulo`. |
 
 ## Stack
 
@@ -57,6 +59,21 @@ Cada feature tem `*.routes.ts` (carregado sob demanda), um serviço de API (`Fun
 - Sem `any`. `strict` ligado no TypeScript e nos templates.
 - Formulário só valida o que ajuda quem digita (obrigatório, tamanho, formato do tom). A regra de verdade é a do backend, e as mensagens dele aparecem no campo ou no topo do formulário.
 
+## Mobile-first
+
+- **Desenho a partir de 360 px de largura** (celulares Android comuns). Os estilos base são os do celular; `@media (min-width: ...)` só acrescenta coisas para telas maiores. Pontos de quebra: 600 px (tablet) e 960 px (computador), os mesmos do `BreakpointObserver` do CDK.
+- **Navegação**: no celular, barra de navegação inferior fixa com os quatro destinos principais (Escalas, Ministeriados, Repertório, Mais) e o restante (funções, momentos, dados do ministério) em "Mais". A partir de 960 px, a barra inferior vira menu lateral fixo. A tela inicial depois de escolher o ministério é a lista de **próximas escalas**, que é o que o coordenador mais consulta.
+- **Seletor de ministério**: no topo, como um botão com o nome do ministério que abre uma folha inferior (`MatBottomSheet`) com a lista.
+- **Toque**: todo alvo tocável com pelo menos 48 × 48 px e espaço entre ações vizinhas. Ação principal de cada lista num botão flutuante (FAB) no canto inferior direito, ao alcance do polegar. Nada depende de passar o mouse (`hover`) para aparecer.
+- **Listas em vez de tabelas**: no celular, cada item é um cartão ou linha de lista com o essencial (ex.: escala = título, dia e hora, status e quantos confirmaram); detalhes ficam na página do item. Tabelas só a partir de 960 px, e só se ajudarem.
+- **Formulários**: um campo por linha, rótulos sempre visíveis, teclado certo para cada campo (`type="email"`, `inputmode`, `type="date"`/`datetime-local` nativos), botão de salvar fixo no fim da tela, sem rolagem horizontal. Diálogos curtos (confirmações, motivo da recusa) abrem como folha inferior no celular.
+- **Escala no celular**: a página da escala tem abas (Integrantes, Músicas, Avisos), com o número de avisos no rótulo da aba. Confirmação de presença com um toque por integrante (botões Confirmado, Recusado e Pendente lado a lado). Reordenar músicas por arrastar com alça visível, e também por botões subir e descer, porque arrastar numa tela pequena é impreciso.
+- **Filtros**: escondidos atrás de um botão "Filtros" que abre uma folha inferior; os filtros ativos aparecem como chips removíveis acima da lista.
+- **Paginação**: "Carregar mais" no fim da lista, em vez de números de página.
+- **Desempenho em rede móvel**: rotas por feature carregadas sob demanda; orçamento do bundle inicial em 500 kB (aviso) e 1 MB (erro) no `angular.json`; carregamento mostrado com esqueletos, não com tela branca.
+- **Acessibilidade**: contraste AA do Material 3, rótulos em todos os botões só de ícone, tamanho de fonte respeitando a configuração do celular (unidades `rem`).
+- **Fora do MVP 1**: instalar como app (PWA) e funcionar sem internet, já previstos em `docs/decisoes.md` para depois.
+
 ## Ministério atual (sem login)
 
 - Rota `/` sem ministério selecionado: duas ações.
@@ -80,7 +97,7 @@ Cada feature tem `*.routes.ts` (carregado sob demanda), um serviço de API (`Fun
 
 ### 9a. Base
 
-Projeto criado com o Angular CLI, layout (barra superior com o ministério atual e o seletor, menu lateral que vira gaveta no celular), tela inicial do ministério, `MinisterioAtual`, interceptors, tratamento de erros, componentes compartilhados, `schema.d.ts` gerado, proxy de dev, Dockerfile com nginx, CI, `README.md` e `CLAUDE.md`.
+Projeto criado com o Angular CLI, layout mobile-first (barra superior com o ministério atual e o seletor, navegação inferior no celular e menu lateral a partir de 960 px), tela inicial do ministério, `MinisterioAtual`, interceptors, tratamento de erros, componentes compartilhados, `schema.d.ts` gerado, proxy de dev, Dockerfile com nginx, CI, `README.md` e `CLAUDE.md`.
 
 ### 9b. Funções e momentos litúrgicos
 
@@ -133,11 +150,12 @@ Unitários (Vitest, `TestBed`, `HttpTestingController`):
 4. Cada serviço de API: método, URL, parâmetros de filtro e paginação.
 5. Componentes com regra de tela: formulário de ministeriado (funções e tipos), lista de músicas da escala (reordenar), avisos da escala (um item por tipo), faixa de ministério inativo.
 
-E2e (Playwright, backend real via Docker Compose):
+E2e (Playwright, backend real via Docker Compose). Rodam em dois projetos do Playwright: **celular** (`devices['Pixel 7']`, o principal, e `devices['iPhone 14']`) e **computador** (1280 × 800). O fluxo principal tem que passar nos três:
 1. Fluxo principal: criar ministério → ver as 6 funções e os 13 momentos padrão → cadastrar dois ministeriados → cadastrar música com tom do vocalista → criar escala → adicionar integrantes → definir músicas → publicar → registrar uma confirmação e uma recusa → ver o aviso de recusa.
 2. Abrir ministério pelo código e trocar de ministério pelo seletor; os dados de um não aparecem no outro.
 3. Ministério inativo: telas abrem, botões de escrita desabilitados.
 4. Erro de regra: excluir função em uso mostra a mensagem do backend.
+5. No celular, nenhuma tela tem rolagem horizontal (`scrollWidth <= clientWidth` conferido em cada rota visitada).
 
 CI (GitHub Actions): lint, testes unitários, build de produção e, num job separado, e2e + conferência do `schema.d.ts`.
 
@@ -148,5 +166,6 @@ CI (GitHub Actions): lint, testes unitários, build de produção e, num job sep
 - [ ] Testes unitários e e2e acima passam no CI.
 - [ ] `schema.d.ts` em dia com o backend (conferido no CI).
 - [ ] O fluxo do README do backend pode ser feito inteiro pela interface, no celular e no computador.
+- [ ] Todas as telas seguem a seção Mobile-first; o Matheus usa o fluxo principal no próprio celular antes do merge do bloco 9e.
 - [ ] Sem CORS no backend; o frontend roda pelo proxy em dev e pelo nginx no container.
 - [ ] `docs/decisoes.md`, o PRD e o README do backend apontam para o repositório do frontend.

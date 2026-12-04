@@ -180,7 +180,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
 - **Convite do ministeriado** [Adiado, pós-MVP 1]: link por e-mail para definir a senha (Mailpit local, serviço gratuito em produção).
 - **Confirmação pelo próprio escalado** [Adiado, pós-MVP 1]: por link ou app.
 - **Agenda** [Adiado, pós-MVP 1]: link `.ics`, sem OAuth.
-- **Frontend** [Em revisão]: escopo das telas e decisões (grupo 5) na [spec da etapa 9](specs/etapa-9-frontend.md).
+- **Frontend** [Decidido]: grupo 5 aprovado em 04/12/2026 (Angular 22, Material, mobile-first); escopo das telas na [spec da etapa 9](specs/etapa-9-frontend.md).
 - **Hospedagem** [Pendente]: decidir antes do primeiro deploy (cenários na seção 12). Até o login, não expor a API sem proteção na frente.
 
 ---

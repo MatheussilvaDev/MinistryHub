@@ -83,6 +83,6 @@ Backend: Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spri
 
 ## 8. Questões em aberto
 
-- Frontend: decisões do grupo 5 em aprovação na [spec da etapa 9](../specs/etapa-9-frontend.md).
+- Frontend: decisões aprovadas (grupo 5, mobile-first); implementação conforme a [spec da etapa 9](../specs/etapa-9-frontend.md).
 - Hospedagem: decidir antes do primeiro deploy.
 - Agenda: abordagem `.ics` confirmada, detalhes depois do MVP 1.
