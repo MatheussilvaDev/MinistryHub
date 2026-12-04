@@ -1,7 +1,7 @@
 # Spec — Etapa 7: Escala e confirmação de presença
 
 > Status: **pronta para execução**. Decisões: grupo 4, item 6, e a forma de confirmação sem login (03/12/2026): **o coordenador registra** a confirmação de cada escalado. O modelo já guarda a origem, para que um link por e-mail ou o login entrem depois sem migração.
-> Branch: `etapa-7/escala` · Depende da etapa 6.
+> Branch: `claude/project-thread-9bc3h7` · Depende da etapa 6.
 
 ## Objetivo
 
@@ -121,6 +121,19 @@ Integração:
 9. Excluir ministeriado ou música usados em escala → 409 (verificadores reais).
 10. Histórico de execuções da música.
 11. **Isolamento**: B não lê, não altera, não publica, não confirma escala de A; B não escala ministeriado de A nem usa música de A.
+
+## Decisões tomadas na execução
+
+- **Escala realizada** é a que tem `fim <= agora`. Nela, o `PUT` só aceita mudar as observações (os outros campos precisam vir iguais) → senão **409** "Escala já realizada não pode ser alterada."; publicar e cancelar também dão 409. A confirmação continua permitida. A resposta traz `realizada: true`.
+- **Ciclo de vida**: publicar ou cancelar de novo não muda nada (200). Cancelar rascunho → **409** "Escala em rascunho não é cancelada. Exclua-a."; excluir publicada ou cancelada → **409** "Só escala em rascunho pode ser excluída. Cancele-a.". Rascunho pode ser excluído mesmo depois da data. Escala cancelada não aceita nada, nem confirmação → **409** "Escala cancelada não pode ser alterada.".
+- **Integrante**: ministeriado de outro ministério ou inexistente → **409** "Ministeriado {id} não encontrado." (vem no corpo); função idem → "Função {id} não encontrada."; função que não é dele → "A função {nome} não é deste ministeriado."; desativada → "A função {nome} está desativada e não pode ser escalada."; repetido → "Este ministeriado já está na escala.". Na troca de funções (`PUT`), as que ele já tinha na escala continuam valendo mesmo desativadas ou tiradas do ministeriado depois, e um integrante inativo pode ter as funções trocadas (o aviso fica com o coordenador). Integrante que não é da escala → **404** "Integrante não encontrado nesta escala.".
+- **Vocalista**: precisa ser integrante com alguma função de voz **nesta escala** → senão **409**. Enquanto canta alguma música, não sai da escala nem perde a voz → **409** "Este integrante é vocalista de uma música da escala. Troque o vocalista antes.".
+- **Músicas**: música e momento desativados não entram; os que já estavam na escala continuam (mesma regra das funções do ministeriado e dos momentos da música). Música ou momento de outro ministério → **409** "Música {id} não encontrada." / "Momento {id} não encontrado.". Até 50 músicas; lista vazia tira todas. As linhas são reaproveitadas pela posição (ver ADR 0010).
+- **Confirmação**: o motivo só é guardado na recusa (até 200 caracteres); com outro status, é apagado.
+- **Respostas**: as rotas de integrantes, músicas, publicar, cancelar e confirmação devolvem a escala inteira (200), com os avisos recalculados; `DELETE` de integrante devolve 204. A listagem devolve um resumo (sem integrantes, músicas e avisos). Datas saem sempre no fuso `-03:00`.
+- **Avisos**: escala cancelada não tem avisos. Conflito no mesmo ministério considera rascunhos e publicadas; encostar (uma termina às 19h, outra começa às 19h) não é conflito. O aviso de conflito traz `escalaId` da outra escala; o de outro ministério, só o `ministeriadoId` daqui. `FUNCAO_SO_PREPARACAO` usa o tipo atual do ministeriado na função.
+- **Integrações**: `VinculoEscalaVerificador` e `MusicaUsoVerificador` agora são implementados no módulo `escala`, e as versões temporárias saíram. Momento usado numa escala também não é excluído (nova porta `MomentoUsoVerificador`). Função usada só em escala fica com a FK como rede de segurança (409 genérico; ver ADR 0010).
+- **Histórico** (`/musicas/{id}/execucoes`): escalas publicadas com `fim <= agora`, da mais recente para a mais antiga; música de outro ministério → 404.
 
 ## Critérios de aceite
 
