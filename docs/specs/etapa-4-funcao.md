@@ -69,6 +69,10 @@ Integração:
 6. **Isolamento**: B não lista, não lê (404), não altera (404), não desativa e não exclui função de A.
 7. Ministério inativo: `POST /funcoes` → 409 (regra da etapa 3).
 
+## Também nesta etapa
+
+- Pendência da etapa 1: violação de chave estrangeira no banco (SQLSTATE `23503`) passa a virar **409** `conflito`, "O registro está vinculado a outros dados.", no `GlobalExceptionHandler`. É a rede de segurança do `DELETE` de função em uso. Coberto por um teste com a tabela só de teste `uso_funcao_teste`.
+
 ## Critérios de aceite
 
 - [ ] Testes acima passam no CI.
