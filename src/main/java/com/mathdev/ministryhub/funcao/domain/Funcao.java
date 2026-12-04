@@ -23,7 +23,7 @@ import com.mathdev.ministryhub.shared.domain.EntidadeAuditavel;
  * com o índice único do banco como rede de segurança.
  *
  * <p>Função em uso não é excluída, só desativada. Desativada, continua nos vínculos que já
- * tem, mas não entra em vínculos novos (regra conferida na etapa 5).
+ * tem, mas não entra em vínculos novos (regra conferida em {@code Ministeriado}).
  */
 @Entity
 @Table(name = "funcao")
