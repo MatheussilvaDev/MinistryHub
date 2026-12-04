@@ -18,19 +18,21 @@ import com.jayway.jsonpath.JsonPath;
 import com.mathdev.ministryhub.shared.api.ProblemType;
 import com.mathdev.ministryhub.shared.tenant.support.NotaTesteRepository;
 import com.mathdev.ministryhub.support.AbstractIntegrationTest;
+import com.mathdev.ministryhub.support.Ministerios;
 
 /**
  * Teste de isolamento entre ministérios (obrigatório para toda entidade por ministério),
  * feito com a entidade só de teste {@code NotaTeste} contra um PostgreSQL real.
  *
- * <p>O ministério A é o id 1 e o B é o id 2. Até a etapa 3 a tabela {@code ministerio} não
- * existe, e o verificador de acesso aceita qualquer id positivo.
+ * <p>Os ministérios A e B são criados pela API antes de cada teste: o verificador de acesso
+ * recusa ministério inexistente (404), e a {@code nota_teste} tem chave estrangeira para
+ * {@code ministerio}.
  */
 @AutoConfigureMockMvc
 class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
 
-    private static final String A = "1";
-    private static final String B = "2";
+    private String a;
+    private String b;
 
     @Autowired
     private MockMvcTester mvc;
@@ -42,19 +44,21 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
     private NotaTesteRepository repositorio;
 
     @BeforeEach
-    void limparNotas() {
+    void limparNotasECriarOsMinisterios() {
         jdbc.execute("truncate table nota_teste");
+        a = Ministerios.criar(mvc, "Ministério A");
+        b = Ministerios.criar(mvc, "Ministério B");
     }
 
     // 1
     @Test
     void ministerioBNaoListaANotaDoMinisterioA() {
-        criarNota(A, "nota do A");
+        criarNota(a, "nota do A");
 
-        assertThat(mvc.get().uri("/api/v1/test/notas").header(TenantFilter.CABECALHO, A))
+        assertThat(mvc.get().uri("/api/v1/test/notas").header(TenantFilter.CABECALHO, a))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson().extractingPath("$[*].texto").asArray().containsExactly("nota do A");
-        assertThat(mvc.get().uri("/api/v1/test/notas").header(TenantFilter.CABECALHO, B))
+        assertThat(mvc.get().uri("/api/v1/test/notas").header(TenantFilter.CABECALHO, b))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson().extractingPath("$").asArray().isEmpty();
     }
@@ -62,21 +66,21 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
     // 2
     @Test
     void ministerioBBuscandoANotaDoAPorIdRecebe404() {
-        long id = criarNota(A, "nota do A");
+        long id = criarNota(a, "nota do A");
 
-        assertThat(mvc.get().uri("/api/v1/test/notas/{id}", id).header(TenantFilter.CABECALHO, A))
+        assertThat(mvc.get().uri("/api/v1/test/notas/{id}", id).header(TenantFilter.CABECALHO, a))
                 .hasStatus(HttpStatus.OK);
-        assertThat(mvc.get().uri("/api/v1/test/notas/{id}", id).header(TenantFilter.CABECALHO, B))
+        assertThat(mvc.get().uri("/api/v1/test/notas/{id}", id).header(TenantFilter.CABECALHO, b))
                 .hasStatus(HttpStatus.NOT_FOUND);
     }
 
     // 3
     @Test
     void ministerioBAlterandoANotaDoARecebe404EANotaNaoMuda() {
-        long id = criarNota(A, "nota do A");
+        long id = criarNota(a, "nota do A");
 
         MvcTestResult resultado = mvc.put().uri("/api/v1/test/notas/{id}", id)
-                .header(TenantFilter.CABECALHO, B)
+                .header(TenantFilter.CABECALHO, b)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"texto": "alterada pelo B"}
@@ -90,10 +94,10 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
 
     @Test
     void ministerioAAlteraAPropriaNota() {
-        long id = criarNota(A, "nota do A");
+        long id = criarNota(a, "nota do A");
 
         MvcTestResult resultado = mvc.put().uri("/api/v1/test/notas/{id}", id)
-                .header(TenantFilter.CABECALHO, A)
+                .header(TenantFilter.CABECALHO, a)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"texto": "alterada pelo A"}
@@ -137,9 +141,9 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
 
     @Test
     void rotaGlobalNaoEnxergaEntidadePorMinisterioMesmoComCabecalho() {
-        criarNota(A, "nota do A");
+        criarNota(a, "nota do A");
 
-        assertThat(mvc.get().uri("/api/v1/ministerios/test/notas").header(TenantFilter.CABECALHO, A))
+        assertThat(mvc.get().uri("/api/v1/ministerios/test/notas").header(TenantFilter.CABECALHO, a))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson().extractingPath("$").asArray().isEmpty();
     }
@@ -147,8 +151,8 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
     // 7
     @Test
     void consultaForaDeRequisicaoSemMinisterioNoContextoNaoEnxergaNada() {
-        criarNota(A, "nota do A");
-        criarNota(B, "nota do B");
+        criarNota(a, "nota do A");
+        criarNota(b, "nota do B");
 
         assertThat(totalDeNotasNoBanco()).isEqualTo(2);
         assertThat(TenantContext.atual()).isEmpty();
@@ -159,7 +163,7 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
     // 8
     @Test
     void contextoELimpoAoFimDaRequisicao() {
-        criarNota(A, "nota do A");
+        criarNota(a, "nota do A");
 
         assertThat(TenantContext.atual()).isEmpty();
         assertThat(repositorio.findAll()).isEmpty();
@@ -168,15 +172,16 @@ class IsolamentoPorMinisterioTest extends AbstractIntegrationTest {
     @Test
     void ministerioIdNoCorpoEIgnoradoEOHibernateGravaOMinisterioDoCabecalho() {
         MvcTestResult resultado = mvc.post().uri("/api/v1/test/notas")
-                .header(TenantFilter.CABECALHO, A)
+                .header(TenantFilter.CABECALHO, a)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"texto": "tentando gravar no B", "ministerioId": 2}
-                        """)
+                        {"texto": "tentando gravar no B", "ministerioId": %s}
+                        """.formatted(b))
                 .exchange();
 
         assertThat(resultado).hasStatus(HttpStatus.CREATED);
-        assertThat(jdbc.queryForObject("select ministerio_id from nota_teste", Long.class)).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select ministerio_id from nota_teste", Long.class))
+                .isEqualTo(Long.valueOf(a));
     }
 
     private long criarNota(String ministerio, String texto) {
