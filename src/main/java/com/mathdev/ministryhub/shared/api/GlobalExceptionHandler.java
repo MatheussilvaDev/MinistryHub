@@ -23,6 +23,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
+import com.mathdev.ministryhub.shared.tenant.CabecalhoMinisterioInvalidoException;
 
 /**
  * Converte exceções em respostas {@link ProblemDetail}, seguindo a tabela de {@link ProblemType}.
@@ -49,6 +50,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RegraNegocioException.class)
     ProblemDetail handleRegraNegocio(RegraNegocioException ex) {
         return ProblemType.CONFLITO.toProblem(ex.getMessage());
+    }
+
+    /** Lançada pelo {@code TenantFilter}, antes de a requisição chegar a um controller. */
+    @ExceptionHandler(CabecalhoMinisterioInvalidoException.class)
+    ProblemDetail handleCabecalhoMinisterioInvalido(CabecalhoMinisterioInvalidoException ex) {
+        return ProblemType.REQUISICAO_INVALIDA.toProblem(ex.getMessage());
     }
 
     /**

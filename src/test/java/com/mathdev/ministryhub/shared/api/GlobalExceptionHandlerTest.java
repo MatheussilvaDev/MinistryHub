@@ -13,6 +13,8 @@ import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -29,12 +31,17 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
+import com.mathdev.ministryhub.shared.tenant.TenantFilter;
 
 /**
  * Verifica o formato das respostas de erro usando um controller que só existe no teste.
  * Como ele fica no pacote da aplicação, também recebe o prefixo {@code /api/v1}.
+ *
+ * <p>O {@link TenantFilter} fica fora deste teste, que é só sobre o formato dos erros;
+ * o filtro tem o próprio teste ({@code TenantFilterTest}).
  */
-@WebMvcTest(GlobalExceptionHandlerTest.ControllerDeTeste.class)
+@WebMvcTest(controllers = GlobalExceptionHandlerTest.ControllerDeTeste.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = TenantFilter.class))
 @Import(GlobalExceptionHandlerTest.ControllerDeTeste.class)
 class GlobalExceptionHandlerTest {
 
