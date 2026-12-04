@@ -11,6 +11,8 @@ import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.repertorio.domain.TomVocalista;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * A música com os momentos (pela ordem do momento) e os tons por vocalista (pelo nome do
  * vocalista). O tom sai como texto, por exemplo {@code "C#m"}.
@@ -26,6 +28,7 @@ public record MusicaResponse(
         boolean ativa,
         List<MomentoDaMusica> momentos,
         List<TomDoVocalista> tonsVocalistas,
+        @Schema(description = "false se a música está em alguma escala: nesse caso, desative-a.")
         boolean podeExcluir) {
 
     public record MomentoDaMusica(Long id, String nome) {

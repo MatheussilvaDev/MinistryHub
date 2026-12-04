@@ -24,6 +24,8 @@ import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * A escala inteira: integrantes (pelo nome), músicas (pela ordem) e avisos. {@code realizada}
  * diz se o evento já terminou (e a escala só aceita confirmação e observações).
@@ -36,9 +38,11 @@ public record EscalaResponse(
         @Nullable String local,
         @Nullable String observacoes,
         StatusEscala status,
+        @Schema(description = "true quando o fim já passou: a escala só aceita confirmação e observações.")
         boolean realizada,
         List<Integrante> integrantes,
         List<MusicaDaEscala> musicas,
+        @Schema(description = "Calculados na hora; não impedem nada.")
         List<AvisoDaEscala> avisos) {
 
     /**
@@ -48,9 +52,11 @@ public record EscalaResponse(
             Long id,
             Long ministeriadoId,
             String nome,
+            @Schema(description = "false se o ministeriado foi inativado depois de escalado (gera aviso).")
             boolean ativo,
             List<FuncaoDoIntegrante> funcoes,
             Confirmacao confirmacao,
+            @Schema(description = "Quem registrou a confirmação. No MVP 1, sempre COORDENADOR.")
             @Nullable ConfirmacaoOrigem confirmacaoOrigem,
             @Nullable Instant confirmacaoEm,
             @Nullable String motivoRecusa) {
@@ -61,7 +67,11 @@ public record EscalaResponse(
      *        mais a função
      */
     public record FuncaoDoIntegrante(
-            Long id, String nome, TipoFuncao tipo, @Nullable TipoMinisteriado tipoMinisteriado) {
+            Long id,
+            String nome,
+            TipoFuncao tipo,
+            @Schema(description = "O tipo atual do ministeriado na função; null se ele não tem mais a função.")
+            @Nullable TipoMinisteriado tipoMinisteriado) {
     }
 
     public record MusicaDaEscala(
@@ -71,6 +81,7 @@ public record EscalaResponse(
             @Nullable String artista,
             @Nullable Long momentoId,
             @Nullable String momento,
+            @Schema(description = "O tom em que a música será tocada, já resolvido.")
             @Nullable String tom,
             @Nullable Long vocalistaId,
             @Nullable String vocalista,
@@ -78,11 +89,14 @@ public record EscalaResponse(
             @Nullable String linkReferencia) {
     }
 
+    @Schema(description = "Avisos não bloqueiam: o coordenador decide o que fazer.")
     public record AvisoDaEscala(
             TipoAviso tipo,
             String mensagem,
             @Nullable Long ministeriadoId,
             @Nullable Long funcaoId,
+            @Schema(description = "A outra escala do mesmo ministério, no aviso de conflito de horário. "
+                    + "Conflito em outro ministério não traz nada além da mensagem.")
             @Nullable Long escalaId) {
     }
 
