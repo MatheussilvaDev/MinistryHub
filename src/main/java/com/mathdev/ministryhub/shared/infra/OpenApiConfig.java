@@ -204,7 +204,7 @@ public class OpenApiConfig {
                         "Ministério inativo não aceita alterações.", "/api/v1/funcoes")));
     }
 
-    /** Em {@link LinkedHashMap} para os campos do exemplo saírem na ordem da RFC 9457. */
+    /** O corpo de um {@code ProblemDetail} de exemplo. */
     private static Map<String, Object> problema(ProblemType tipo, String detail, String instance) {
         Map<String, Object> problema = new LinkedHashMap<>();
         problema.put("type", tipo.type().toString());
