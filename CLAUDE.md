@@ -25,7 +25,7 @@ com.mathdev.ministryhub
 │   ├── api       ProblemType, GlobalExceptionHandler, ApiPaths
 │   ├── domain    EntidadeAuditavel, RecursoNaoEncontradoException, RegraNegocioException
 │   ├── infra     WebConfig (prefixo /api/v1)
-│   └── tenant    TenantFilter, TenantContext, MinisterioTenantResolver, RotasGlobais
+│   └── tenant    TenantFilter, TenantContext, MinisterioTenantResolver, RotasGlobais, GravacaoNoMinisterio
 └── <feature>     ministerio, funcao, ministeriado, repertorio, escala
     ├── api          controllers e DTOs
     ├── application  serviços (casos de uso, transações)
@@ -53,6 +53,8 @@ Detalhes em `docs/adr/0001-monolito-modular-por-feature.md`.
 - **Migrations são imutáveis**: uma migration que já foi para a `main` nunca é editada; corrige-se com uma nova. O Hibernate roda com `ddl-auto=validate`.
 - Regras de negócio nas entidades e nos serviços, não nos controllers.
 - **Toda entidade por ministério usa `@TenantId` e ganha um teste de isolamento** (o ministério B não lê nem altera dados do A). O campo é `@TenantId Long ministerioId` (coluna `ministerio_id bigint not null`), sem setter; o Hibernate filtra as consultas e preenche ao inserir. `ministerioId` nunca aparece em DTO de entrada. Detalhes em `docs/adr/0002-multi-tenancy-coluna-ministerio-id.md`.
+- Dados padrão de um ministério novo (funções, momentos) são criados por um ouvinte de `MinisterioCriado`, na mesma transação, gravando com `GravacaoNoMinisterio` (a sessão da rota global tem o tenant sentinela).
+- Busca e unicidade sem acentos: `sem_acento(lower(...))`, função criada na `V6` que, ao contrário do `unaccent`, é `IMMUTABLE` e pode entrar em índice. A busca de ministeriados (etapa 5) usa `unaccent` direto, com o mesmo resultado.
 - Entidade global que outras por ministério referenciam (hoje só `Pessoa`) não tem `@TenantId` e não pode revelar em quais ministérios aparece. A única consulta que atravessa ministérios de propósito é `PessoaRepository.contarMinisteriados` (SQL nativo, devolve só um número); outra precisa de motivo registrado no ADR 0002.
 - Rotas por ministério exigem o cabeçalho `X-Ministerio-Id`; as globais ficam listadas em `shared.tenant.RotasGlobais`. Sem ministério no contexto, o Hibernate usa o sentinela `-1` e nada é encontrado (fechado por padrão). Nada de modo root, e evite SQL nativo em entidade por ministério (não passa pelo filtro).
 - Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.
@@ -76,7 +78,7 @@ docker compose --profile app up --build # banco + aplicação em containers
 ```
 
 - Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes, perfil `test`).
-- Rota por ministério exige um ministério que exista: crie com `support.Ministerios.criar(mvc, nome)` e use o id devolvido (nunca um id fixo, o banco é compartilhado entre as classes). Tabelas por ministério têm chave estrangeira para `ministerio`. Todo ministério novo já nasce com as 6 funções padrão; para criar outra, use `support.Funcoes.criar(mvc, ministerio, nome, tipo)`. Ministeriados: `support.Ministeriados.criar(mvc, ministerio, nome, email, funcaoIds...)`, sempre com `Ministeriados.emailUnico(prefixo)`, porque a `Pessoa` é global e um e-mail repetido seria reaproveitado de outro teste.
+- Rota por ministério exige um ministério que exista: crie com `support.Ministerios.criar(mvc, nome)` e use o id devolvido (nunca um id fixo, o banco é compartilhado entre as classes). Tabelas por ministério têm chave estrangeira para `ministerio`. Todo ministério novo já nasce com as 6 funções padrão; para criar outra, use `support.Funcoes.criar(mvc, ministerio, nome, tipo)`. Ministeriados: `support.Ministeriados.criar(mvc, ministerio, nome, email, funcaoIds...)`, sempre com `Ministeriados.emailUnico(prefixo)`, porque a `Pessoa` é global e um e-mail repetido seria reaproveitado de outro teste. Todo ministério novo também nasce com os 13 momentos litúrgicos padrão. Repertório: `support.Repertorio.criarMusica(...)`, `Repertorio.definirTom(...)` e `Repertorio.idPorNome(mvc, ministerio, "momentos" ou "funcoes", nome)` para achar o id de um padrão ("Comunhão", "Voz").
 - Tabelas que só existem nos testes: migrations em `src/test/resources/db/migration-test` (versões a partir de `V900`).
 - Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`. O `TenantFilter` entra no slice: declare `@MockitoBean MinisterioAcessoVerificador` e mande o `X-Ministerio-Id` (ou exclua o filtro, se o teste não for sobre ministério).
 - Nomes de teste descrevem o comportamento em português: `regraDeNegocioDevolve409`.
