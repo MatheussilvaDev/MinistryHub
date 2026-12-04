@@ -58,7 +58,7 @@ A execução é dividida em etapas, cada uma com uma branch, um PR e uma revisã
 | 6 | Repertório | [etapa-6-repertorio](../specs/etapa-6-repertorio.md) | Entregue ([PR #8](https://github.com/matheussilvadev/ministryhub/pull/8)) |
 | 7 | Escala e confirmação de presença | [etapa-7-escala](../specs/etapa-7-escala.md) | Entregue ([PR #9](https://github.com/matheussilvadev/ministryhub/pull/9)) |
 | 8 | Documentação (README, ADRs, Swagger) | [etapa-8-documentacao](../specs/etapa-8-documentacao.md) | Em revisão |
-| 9 | Frontend Angular (repositório separado) | a escrever | Spec pendente |
+| 9 | Frontend Angular (repositório separado) | [etapa-9-frontend](../specs/etapa-9-frontend.md) | Spec em revisão |
 
 ## 5. Requisitos não funcionais
 
@@ -83,6 +83,6 @@ Backend: Java 21, Spring Boot 4.1 (Spring Framework 7, Hibernate 7), Maven, Spri
 
 ## 8. Questões em aberto
 
-- Frontend: escopo das telas e spec (próximo passo, depois da etapa 8).
+- Frontend: decisões do grupo 5 em aprovação na [spec da etapa 9](../specs/etapa-9-frontend.md).
 - Hospedagem: decidir antes do primeiro deploy.
 - Agenda: abordagem `.ics` confirmada, detalhes depois do MVP 1.
