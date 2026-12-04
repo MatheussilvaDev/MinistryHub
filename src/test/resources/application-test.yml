@@ -1,0 +1,5 @@
+# Perfil ativado pelos testes de integração (ver support.AbstractIntegrationTest).
+spring:
+  flyway:
+    # Além das migrations da aplicação, aplica as tabelas que só existem nos testes.
+    locations: classpath:db/migration,classpath:db/migration-test
