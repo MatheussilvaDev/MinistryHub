@@ -24,7 +24,8 @@ com.mathdev.ministryhub
 ├── shared
 │   ├── api       ProblemType, GlobalExceptionHandler, ApiPaths
 │   ├── domain    EntidadeAuditavel, RecursoNaoEncontradoException, RegraNegocioException
-│   └── infra     WebConfig (prefixo /api/v1)
+│   ├── infra     WebConfig (prefixo /api/v1)
+│   └── tenant    TenantFilter, TenantContext, MinisterioTenantResolver, RotasGlobais
 └── <feature>     ministerio, funcao, ministeriado, repertorio, escala
     ├── api          controllers e DTOs
     ├── application  serviços (casos de uso, transações)
@@ -51,7 +52,8 @@ Detalhes em `docs/adr/0001-monolito-modular-por-feature.md`.
 - Ids `Long`, `bigint generated always as identity`. Toda tabela tem `criado_em` e `atualizado_em` (`timestamptz not null`); entidades estendem `EntidadeAuditavel`.
 - **Migrations são imutáveis**: uma migration que já foi para a `main` nunca é editada; corrige-se com uma nova. O Hibernate roda com `ddl-auto=validate`.
 - Regras de negócio nas entidades e nos serviços, não nos controllers.
-- **Toda entidade por ministério ganha um teste de isolamento** (o ministério B não lê nem altera dados do A).
+- **Toda entidade por ministério usa `@TenantId` e ganha um teste de isolamento** (o ministério B não lê nem altera dados do A). O campo é `@TenantId Long ministerioId` (coluna `ministerio_id bigint not null`), sem setter; o Hibernate filtra as consultas e preenche ao inserir. `ministerioId` nunca aparece em DTO de entrada. Detalhes em `docs/adr/0002-multi-tenancy-coluna-ministerio-id.md`.
+- Rotas por ministério exigem o cabeçalho `X-Ministerio-Id`; as globais ficam listadas em `shared.tenant.RotasGlobais`. Sem ministério no contexto, o Hibernate usa o sentinela `-1` e nada é encontrado (fechado por padrão). Nada de modo root, e evite SQL nativo em entidade por ministério (não passa pelo filtro).
 - Nenhuma credencial fixa em arquivo versionado além dos defaults de desenvolvimento.
 
 ## Como rodar
@@ -72,8 +74,9 @@ docker compose --profile app up --build # banco + aplicação em containers
 ./mvnw verify    # precisa do Docker rodando (Testcontainers sobe um PostgreSQL 17)
 ```
 
-- Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes).
-- Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`.
+- Testes de integração estendem `support.AbstractIntegrationTest` (contexto completo + PostgreSQL real, container compartilhado entre as classes, perfil `test`).
+- Tabelas que só existem nos testes: migrations em `src/test/resources/db/migration-test` (versões a partir de `V900`).
+- Testes da camada web podem usar `@WebMvcTest` com `MockMvcTester`. O `TenantFilter` entra no slice: declare `@MockitoBean MinisterioAcessoVerificador` e mande o `X-Ministerio-Id` (ou exclua o filtro, se o teste não for sobre ministério).
 - Nomes de teste descrevem o comportamento em português: `regraDeNegocioDevolve409`.
 
 ## Fluxo de trabalho
