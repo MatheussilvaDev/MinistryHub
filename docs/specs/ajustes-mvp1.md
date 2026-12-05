@@ -13,7 +13,7 @@ O Matheus testou o MVP 1 no celular (04/12/2026) e listou ajustes. Esta spec reg
 | D1 | Campos de data vazios viravam "hoje" sem a pessoa ver | O formulário já abre com a data de hoje preenchida (entrada do ministeriado, escala nova); quem quiser outra data troca. Só frontend; a regra 13 (sem data de entrada = hoje) continua no backend. O filtro "De" das escalas continua: vazio = de hoje em diante. |
 | D2 | "Momento litúrgico" passa a se chamar "Tema" | Renomear em tudo: telas, API (`/temas`, `temaIds`, `temaId`, `temas`, `tema`), código e banco (`V8__momentos_viram_temas.sql`, só troca de nomes). |
 | D3 | Temas padrão | Cada ministério tem a própria lista de temas, como antes. Ministério novo nasce com 8: Adoração, Cura e Libertação, Avivamento, Espírito Santo, Conversão, Missão/Envio, Perdão/Misericórdia, Marianas. Os ministérios que já existem mantêm os 13 momentos de antes, agora como temas; o coordenador desativa os que não quiser. |
-| D4 | Uma música pode ter mais de um tema | No repertório, a música já aceita vários temas. ⏳ Na escala, hoje cada música tem um tema opcional; a proposta é a escala mostrar os temas da música no repertório e deixar de escolher um. Aguarda confirmação, porque tirar a coluna `escala_musica.tema_id` apaga o tema já gravado nas escalas. |
+| D4 | Uma música pode ter mais de um tema | No repertório, a música já aceita vários temas. Na escala continua um tema opcional por música, como antes (só renomeado); decidido em 05/12/2026. |
 | D5 | "Versões" da música por vocalista | Versão = tom por vocalista, que já existe. A seção "Tons dos vocalistas" aparece também no cadastro da música nova; os tons são gravados logo depois de criar a música. Sem tabela nova. |
 | D6 | Tela de Início | Saudação "Olá!" com o nome do ministério (até existir login); escalas de hoje e dos próximos 7 dias; os avisos dessas escalas (conflito, recusa, função só preparação, ministeriado inativo), cada um levando à escala. Os avisos vêm do detalhe de cada escala (`GET /escalas/{id}`), sem mudança no backend: são poucas escalas por semana. Recados do coordenador ficam para depois do login. |
 | D7 | Barra inferior | Início, Escalas, Repertório, Ministério. A tela Ministério tem o formulário dos dados e atalhos para Ministeriados, Funções e Temas. A tela "Mais" deixa de existir. |
@@ -27,7 +27,6 @@ O Matheus testou o MVP 1 no celular (04/12/2026) e listou ajustes. Esta spec reg
 2. **Back: spec e Temas (D2, D3).** Esta spec, a migration `V8`, a troca de nomes no código, nos testes e na documentação, e os 8 temas padrão.
 3. **Front: navegação (D6, D7, D8, D10).** Barra nova, menu lateral, tela Ministério com atalhos, tela de Início e campos com 16 px.
 4. **Front: Temas e datas (D1, D2).** Telas e chamadas usando `/temas` (depende do PR 2) e datas já preenchidas com hoje.
-5. ⏳ **D4 na escala**, depois da confirmação.
 
 ## Critérios de aceite
 
