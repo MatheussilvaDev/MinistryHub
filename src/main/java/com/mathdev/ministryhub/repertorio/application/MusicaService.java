@@ -19,17 +19,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.infra.MinisteriadoRepository;
 import com.mathdev.ministryhub.repertorio.domain.DadosMusica;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
-import com.mathdev.ministryhub.repertorio.infra.MomentoLiturgicoRepository;
+import com.mathdev.ministryhub.repertorio.infra.TemaRepository;
 import com.mathdev.ministryhub.repertorio.infra.MusicaEspecificacoes;
 import com.mathdev.ministryhub.repertorio.infra.MusicaRepository;
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
 import com.mathdev.ministryhub.shared.domain.RegraNegocioException;
 
 /**
- * Casos de uso do repertório, sempre dentro do ministério da requisição: música, momento e
+ * Casos de uso do repertório, sempre dentro do ministério da requisição: música, tema e
  * ministeriado de outro ministério simplesmente não são encontrados.
  *
  * <p>Como no {@code MinisteriadoService}, nos métodos que alteram vêm primeiro as consultas e
@@ -48,38 +48,38 @@ public class MusicaService {
     private static final Sort ORDEM = Sort.by("titulo", "id");
 
     private final MusicaRepository repositorio;
-    private final MomentoLiturgicoRepository momentos;
+    private final TemaRepository temas;
     private final MinisteriadoRepository ministeriados;
     private final MusicaUsoVerificador uso;
 
     public MusicaService(
             MusicaRepository repositorio,
-            MomentoLiturgicoRepository momentos,
+            TemaRepository temas,
             MinisteriadoRepository ministeriados,
             MusicaUsoVerificador uso) {
         this.repositorio = repositorio;
-        this.momentos = momentos;
+        this.temas = temas;
         this.ministeriados = ministeriados;
         this.uso = uso;
     }
 
     /**
      * Uma página de músicas, por título, em quatro consultas fixas (mais a contagem do total):
-     * a página, os momentos, os tons com os vocalistas, e quais estão em escala.
+     * a página, os temas, os tons com os vocalistas, e quais estão em escala.
      */
     @Transactional(readOnly = true)
     public Page<MusicaDetalhe> listar(
-            @Nullable String busca, @Nullable Long momentoId, boolean ativa, int pagina, int tamanho) {
+            @Nullable String busca, @Nullable Long temaId, boolean ativa, int pagina, int tamanho) {
 
         Page<Musica> encontradas = repositorio.findAll(
-                MusicaEspecificacoes.filtradoPor(busca, momentoId, ativa),
+                MusicaEspecificacoes.filtradoPor(busca, temaId, ativa),
                 PageRequest.of(pagina, tamanho, ORDEM));
 
         List<Long> ids = encontradas.map(Musica::getId).getContent();
         if (ids.isEmpty()) {
             return encontradas.map(musica -> new MusicaDetalhe(musica, true));
         }
-        repositorio.carregarMomentos(ids);
+        repositorio.carregarTemas(ids);
         repositorio.carregarTons(ids);
         Set<Long> emEscala = uso.emEscala(ids);
         return encontradas.map(musica -> new MusicaDetalhe(musica, !emEscala.contains(musica.getId())));
@@ -92,8 +92,8 @@ public class MusicaService {
 
     /** A entidade é criada antes da checagem para que a comparação use título e artista já limpos. */
     @Transactional
-    public MusicaDetalhe criar(DadosMusica dados, Collection<Long> momentoIds) {
-        Musica musica = Musica.criar(dados, momentosDoMinisterio(momentoIds));
+    public MusicaDetalhe criar(DadosMusica dados, Collection<Long> temaIds) {
+        Musica musica = Musica.criar(dados, temasDoMinisterio(temaIds));
         if (repositorio.existeComTituloEArtista(musica.getTitulo(), paraComparar(musica.getArtista()))) {
             throw new RegraNegocioException(DUPLICADA);
         }
@@ -101,18 +101,18 @@ public class MusicaService {
     }
 
     /**
-     * Troca os dados e a lista inteira de momentos. Manter o próprio título e artista (mesmo
+     * Troca os dados e a lista inteira de temas. Manter o próprio título e artista (mesmo
      * trocando maiúsculas ou acentos) não conta como duplicidade.
      */
     @Transactional
-    public MusicaDetalhe alterar(Long id, DadosMusica dados, Collection<Long> momentoIds) {
+    public MusicaDetalhe alterar(Long id, DadosMusica dados, Collection<Long> temaIds) {
         Musica musica = buscarCompleta(id);
-        List<MomentoLiturgico> novosMomentos = momentosDoMinisterio(momentoIds);
+        List<Tema> novosTemas = temasDoMinisterio(temaIds);
         if (repositorio.existeOutraComTituloEArtista(
                 dados.titulo().strip(), paraComparar(dados.artista()), id)) {
             throw new RegraNegocioException(DUPLICADA);
         }
-        musica.alterar(dados, novosMomentos);
+        musica.alterar(dados, novosTemas);
         return detalhe(musica);
     }
 
@@ -129,7 +129,7 @@ public class MusicaService {
 
     /**
      * Música usada em escala não é excluída: o cliente deve desativá-la. Os tons por vocalista
-     * e os vínculos com momentos saem junto. O {@code flush} faz uma violação de FK sair daqui
+     * e os vínculos com temas saem junto. O {@code flush} faz uma violação de FK sair daqui
      * como {@code DataIntegrityViolationException} (409), e não no commit.
      */
     @Transactional
@@ -164,9 +164,9 @@ public class MusicaService {
         }
     }
 
-    /** A música com os momentos e os tons, em duas consultas (uma por coleção), como na listagem. */
+    /** A música com os temas e os tons, em duas consultas (uma por coleção), como na listagem. */
     private Musica buscarCompleta(Long id) {
-        Musica musica = repositorio.buscarComMomentos(id)
+        Musica musica = repositorio.buscarComTemas(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADA));
         repositorio.carregarTons(List.of(id));
         return musica;
@@ -178,23 +178,23 @@ public class MusicaService {
     }
 
     /**
-     * Busca os momentos pedidos no ministério da requisição, sem repetir. Um momento de outro
+     * Busca os temas pedidos no ministério da requisição, sem repetir. Um tema de outro
      * ministério não é encontrado e recebe a mesma resposta de um que não existe: 409, porque o
-     * problema está no corpo, e não na rota (como as funções do ministeriado). Se o momento está
+     * problema está no corpo, e não na rota (como as funções do ministeriado). Se o tema está
      * ativo, quem confere é a {@link Musica}.
      */
-    private List<MomentoLiturgico> momentosDoMinisterio(Collection<Long> momentoIds) {
-        Set<Long> ids = new LinkedHashSet<>(momentoIds);
-        Map<Long, MomentoLiturgico> porId = momentos.findAllById(ids).stream()
-                .collect(Collectors.toMap(MomentoLiturgico::getId, Function.identity()));
+    private List<Tema> temasDoMinisterio(Collection<Long> temaIds) {
+        Set<Long> ids = new LinkedHashSet<>(temaIds);
+        Map<Long, Tema> porId = temas.findAllById(ids).stream()
+                .collect(Collectors.toMap(Tema::getId, Function.identity()));
 
-        List<MomentoLiturgico> encontrados = new ArrayList<>();
-        for (Long momentoId : ids) {
-            MomentoLiturgico momento = porId.get(momentoId);
-            if (momento == null) {
-                throw new RegraNegocioException("Momento " + momentoId + " não encontrado.");
+        List<Tema> encontrados = new ArrayList<>();
+        for (Long temaId : ids) {
+            Tema tema = porId.get(temaId);
+            if (tema == null) {
+                throw new RegraNegocioException("Tema " + temaId + " não encontrado.");
             }
-            encontrados.add(momento);
+            encontrados.add(tema);
         }
         return encontrados;
     }

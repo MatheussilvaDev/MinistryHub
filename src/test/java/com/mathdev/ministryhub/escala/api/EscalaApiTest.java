@@ -71,14 +71,14 @@ class EscalaApiTest extends AbstractIntegrationTest {
         String integranteMaria = Escalas.adicionarIntegrante(mvc, ministerio, natal, maria, voz);
         String integranteJoao = Escalas.adicionarIntegrante(mvc, ministerio, natal, joao, violao);
         String ruah = Repertorio.criarMusica(mvc, ministerio, "Ruah", "Amor e Adoração");
-        String comunhao = Repertorio.idPorNome(mvc, ministerio, "momentos", "Comunhão");
+        String conversao = Repertorio.idPorNome(mvc, ministerio, "temas", "Conversão");
         MvcTestResult musicas = Escalas.definirMusicas(mvc, ministerio, natal, """
-                [{"musicaId": %s, "momentoId": %s, "tom": "d", "vocalistaId": %s}]
-                """.formatted(ruah, comunhao, maria));
+                [{"musicaId": %s, "temaId": %s, "tom": "d", "vocalistaId": %s}]
+                """.formatted(ruah, conversao, maria));
         assertThat(musicas).hasStatus(HttpStatus.OK);
         assertThat(musicas).bodyJson().extractingPath("$.musicas[0].ordem").isEqualTo(1);
         assertThat(musicas).bodyJson().extractingPath("$.musicas[0].titulo").isEqualTo("Ruah");
-        assertThat(musicas).bodyJson().extractingPath("$.musicas[0].momento").isEqualTo("Comunhão");
+        assertThat(musicas).bodyJson().extractingPath("$.musicas[0].tema").isEqualTo("Conversão");
         assertThat(musicas).bodyJson().extractingPath("$.musicas[0].tom").isEqualTo("D");
         assertThat(musicas).bodyJson().extractingPath("$.musicas[0].vocalista").isEqualTo("Maria Silva");
 

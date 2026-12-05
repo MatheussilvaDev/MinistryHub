@@ -22,8 +22,8 @@ public record MusicaDaEscalaRequest(
         @NotNull(message = "Id da música é obrigatório.")
         Long musicaId,
 
-        @Schema(description = "Momento litúrgico ativo; opcional.", example = "9")
-        @Nullable Long momentoId,
+        @Schema(description = "Tema ativo; opcional.", example = "9")
+        @Nullable Long temaId,
 
         @Schema(description = "Sem ele, vale o tom do vocalista e, sem ele, o original.", example = "A")
         @Pattern(regexp = Tom.PADRAO, message = "Tom inválido. Use a nota de A a G, com # ou b e m para menor (ex.: C#m).")
@@ -37,6 +37,6 @@ public record MusicaDaEscalaRequest(
     }
 
     MusicaSolicitada paraSolicitada() {
-        return new MusicaSolicitada(musicaId, momentoId, tom == null ? null : Tom.de(tom), vocalistaId);
+        return new MusicaSolicitada(musicaId, temaId, tom == null ? null : Tom.de(tom), vocalistaId);
     }
 }

@@ -44,12 +44,12 @@ public interface EscalaRepository extends JpaRepository<Escala, Long>, JpaSpecif
     @Query("select i from EscalaIntegrante i left join fetch i.funcoes where i.escala.id = :escalaId")
     List<EscalaIntegrante> carregarFuncoesDosIntegrantes(Long escalaId);
 
-    /** As músicas, com a música, o momento e o vocalista de cada uma. A escala já está na sessão. */
+    /** As músicas, com a música, o tema e o vocalista de cada uma. A escala já está na sessão. */
     @Query("""
             select e from Escala e
             left join fetch e.musicas em
             left join fetch em.musica
-            left join fetch em.momento
+            left join fetch em.tema
             left join fetch em.vocalista v
             left join fetch v.pessoa
             where e.id = :id
@@ -81,8 +81,8 @@ public interface EscalaRepository extends JpaRepository<Escala, Long>, JpaSpecif
     @Query("select distinct em.musica.id from EscalaMusica em where em.musica.id in :ids")
     Set<Long> musicasEmEscala(Collection<Long> ids);
 
-    @Query("select count(em) > 0 from EscalaMusica em where em.momento.id = :momentoId")
-    boolean momentoEmEscala(Long momentoId);
+    @Query("select count(em) > 0 from EscalaMusica em where em.tema.id = :temaId")
+    boolean temaEmEscala(Long temaId);
 
     /**
      * Histórico da música: as vezes em que ela foi tocada em escala publicada que já terminou, da
@@ -92,7 +92,7 @@ public interface EscalaRepository extends JpaRepository<Escala, Long>, JpaSpecif
     @Query(value = """
             select em from EscalaMusica em
             join fetch em.escala e
-            left join fetch em.momento
+            left join fetch em.tema
             left join fetch em.vocalista v
             left join fetch v.pessoa
             where em.musica.id = :musicaId

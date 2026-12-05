@@ -21,7 +21,7 @@ import com.mathdev.ministryhub.ministeriado.domain.Ministeriado;
 import com.mathdev.ministryhub.ministeriado.domain.Pessoa;
 import com.mathdev.ministryhub.ministeriado.domain.TipoMinisteriado;
 import com.mathdev.ministryhub.repertorio.domain.DadosMusica;
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 import com.mathdev.ministryhub.shared.domain.RecursoNaoEncontradoException;
@@ -297,24 +297,24 @@ class EscalaTest {
     }
 
     @Test
-    void musicaEMomentoDesativadosNaoEntramMasOsQueJaEstavamContinuam() {
+    void musicaETemaDesativadosNaoEntramMasOsQueJaEstavamContinuam() {
         Musica ruah = musica(5L, "Ruah", null);
-        MomentoLiturgico entrada = comId(MomentoLiturgico.criar("Entrada", 1), 1L);
-        escala.definirMusicas(List.of(new MusicaEscolhida(ruah, entrada, null, null)), AGORA);
+        Tema adoracao = comId(Tema.criar("Adoração", 1), 1L);
+        escala.definirMusicas(List.of(new MusicaEscolhida(ruah, adoracao, null, null)), AGORA);
         ruah.desativar();
-        entrada.desativar();
+        adoracao.desativar();
 
-        escala.definirMusicas(List.of(new MusicaEscolhida(ruah, entrada, null, null)), AGORA);
+        escala.definirMusicas(List.of(new MusicaEscolhida(ruah, adoracao, null, null)), AGORA);
 
         Musica santo = musica(6L, "Santo", null);
         santo.desativar();
         assertThatThrownBy(() -> escala.definirMusicas(List.of(escolha(santo)), AGORA))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessage("A música Santo está desativada e não pode entrar na escala.");
-        MomentoLiturgico comunhao = comId(MomentoLiturgico.criar("Comunhão", 9), 2L);
-        comunhao.desativar();
-        assertThatThrownBy(() -> escala.definirMusicas(List.of(new MusicaEscolhida(ruah, comunhao, null, null)), AGORA))
-                .hasMessage("O momento Comunhão está desativado e não pode entrar na escala.");
+        Tema conversao = comId(Tema.criar("Conversão", 9), 2L);
+        conversao.desativar();
+        assertThatThrownBy(() -> escala.definirMusicas(List.of(new MusicaEscolhida(ruah, conversao, null, null)), AGORA))
+                .hasMessage("O tema Conversão está desativado e não pode entrar na escala.");
         assertThat(escala.getMusicas()).extracting(EscalaMusica::getMusica).containsExactly(ruah);
     }
 

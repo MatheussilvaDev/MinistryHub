@@ -39,14 +39,14 @@ class MusicaApiTest extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
 
     private String ministerio;
-    private String entrada;
-    private String comunhao;
+    private String adoracao;
+    private String conversao;
 
     @BeforeEach
     void criarMinisterio() {
         ministerio = Ministerios.criar(mvc, "Ministério de Música");
-        entrada = Repertorio.idPorNome(mvc, ministerio, "momentos", "Entrada");
-        comunhao = Repertorio.idPorNome(mvc, ministerio, "momentos", "Comunhão");
+        adoracao = Repertorio.idPorNome(mvc, ministerio, "temas", "Adoração");
+        conversao = Repertorio.idPorNome(mvc, ministerio, "temas", "Conversão");
     }
 
     // Caso 2
@@ -60,16 +60,16 @@ class MusicaApiTest extends AbstractIntegrationTest {
                   "linkCifra": "https://www.cifraclub.com.br/ministerio-amor-e-adoracao/ruah/",
                   "linkReferencia": "https://www.youtube.com/watch?v=abc123",
                   "observacoes": "Introdução só no teclado",
-                  "momentoIds": [%s, %s, %s]
+                  "temaIds": [%s, %s, %s]
                 }
-                """.formatted(comunhao, entrada, comunhao));
+                """.formatted(conversao, adoracao, conversao));
 
         assertThat(criada).hasStatus(HttpStatus.CREATED);
         assertThat(criada).bodyJson().extractingPath("$.titulo").isEqualTo("Ruah");
         assertThat(criada).bodyJson().extractingPath("$.tomOriginal").isEqualTo("D");
         assertThat(criada).bodyJson().extractingPath("$.ativa").isEqualTo(true);
-        assertThat(criada).bodyJson().extractingPath("$.momentos[*].nome").asArray()
-                .containsExactly("Entrada", "Comunhão");
+        assertThat(criada).bodyJson().extractingPath("$.temas[*].nome").asArray()
+                .containsExactly("Adoração", "Conversão");
         assertThat(criada).bodyJson().extractingPath("$.tonsVocalistas").asArray().isEmpty();
         assertThat(criada).bodyJson().extractingPath("$.podeExcluir").isEqualTo(true);
         assertThat(criada).bodyJson().doesNotHavePath("$.ministerioId");
@@ -83,19 +83,19 @@ class MusicaApiTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void alterarSubstituiOsMomentosEApagaOsOpcionaisAusentes() {
+    void alterarSubstituiOsTemasEApagaOsOpcionaisAusentes() {
         String id = Ministeriados.campo(Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Ruah", "artista": "Amor e Adoração", "tomOriginal": "D", "momentoIds": [%s]}
-                """.formatted(entrada)), "$.id");
+                {"titulo": "Ruah", "artista": "Amor e Adoração", "tomOriginal": "D", "temaIds": [%s]}
+                """.formatted(adoracao)), "$.id");
 
         MvcTestResult alterada = enviar(mvc.put().uri("/api/v1/musicas/{id}", id), """
-                {"titulo": "Ruah", "artista": "Amor e Adoração", "momentoIds": [%s]}
-                """.formatted(comunhao));
+                {"titulo": "Ruah", "artista": "Amor e Adoração", "temaIds": [%s]}
+                """.formatted(conversao));
 
         assertThat(alterada).hasStatus(HttpStatus.OK);
-        assertThat(alterada).bodyJson().extractingPath("$.momentos[*].nome").asArray().containsExactly("Comunhão");
+        assertThat(alterada).bodyJson().extractingPath("$.temas[*].nome").asArray().containsExactly("Conversão");
         assertThat(alterada).bodyJson().extractingPath("$.tomOriginal").isNull();
-        assertThat(jdbc.queryForObject("select count(*) from musica_momento where musica_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject("select count(*) from musica_tema where musica_id = ?", Integer.class,
                 Long.valueOf(id))).isEqualTo(1);
     }
 
@@ -190,29 +190,29 @@ class MusicaApiTest extends AbstractIntegrationTest {
 
     // Caso 4
     @Test
-    void momentoDeOutroMinisterioETratadoComoInexistente() {
+    void temaDeOutroMinisterioETratadoComoInexistente() {
         String outro = Ministerios.criar(mvc, "Outro Ministério");
-        String entradaDoOutro = Repertorio.idPorNome(mvc, outro, "momentos", "Entrada");
+        String adoracaoDoOutro = Repertorio.idPorNome(mvc, outro, "temas", "Adoração");
 
         assertThat(Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Ruah", "momentoIds": [%s]}
-                """.formatted(entradaDoOutro)))
+                {"titulo": "Ruah", "temaIds": [%s]}
+                """.formatted(adoracaoDoOutro)))
                 .hasStatus(HttpStatus.CONFLICT)
-                .bodyJson().extractingPath("$.detail").isEqualTo("Momento " + entradaDoOutro + " não encontrado.");
+                .bodyJson().extractingPath("$.detail").isEqualTo("Tema " + adoracaoDoOutro + " não encontrado.");
     }
 
     @Test
-    void momentoDesativadoDa409() {
-        assertThat(enviar(mvc.patch().uri("/api/v1/momentos/{id}/status", comunhao), """
+    void temaDesativadoDa409() {
+        assertThat(enviar(mvc.patch().uri("/api/v1/temas/{id}/status", conversao), """
                 {"ativo": false}
                 """)).hasStatus(HttpStatus.OK);
 
         assertThat(Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Ruah", "momentoIds": [%s]}
-                """.formatted(comunhao)))
+                {"titulo": "Ruah", "temaIds": [%s]}
+                """.formatted(conversao)))
                 .hasStatus(HttpStatus.CONFLICT)
                 .bodyJson().extractingPath("$.detail")
-                .isEqualTo("O momento Comunhão está desativado e não pode ser vinculado.");
+                .isEqualTo("O tema Conversão está desativado e não pode ser vinculado.");
     }
 
     // Caso 6
@@ -232,20 +232,20 @@ class MusicaApiTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void filtroPorMomentoEPaginacao() {
+    void filtroPorTemaEPaginacao() {
         Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Ruah", "momentoIds": [%s, %s]}
-                """.formatted(entrada, comunhao));
+                {"titulo": "Ruah", "temaIds": [%s, %s]}
+                """.formatted(adoracao, conversao));
         Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Alma Missionária", "momentoIds": [%s]}
-                """.formatted(entrada));
+                {"titulo": "Alma Missionária", "temaIds": [%s]}
+                """.formatted(adoracao));
         Repertorio.criarMusica(mvc, ministerio, "Santo", "Shalom");
 
-        MvcTestResult comEntrada = listar("momentoId=" + entrada);
+        MvcTestResult comEntrada = listar("temaId=" + adoracao);
         assertThat(comEntrada).bodyJson().extractingPath("$.conteudo[*].titulo").asArray()
                 .containsExactly("Alma Missionária", "Ruah");
-        assertThat(comEntrada).bodyJson().extractingPath("$.conteudo[1].momentos[*].nome").asArray()
-                .containsExactly("Entrada", "Comunhão");
+        assertThat(comEntrada).bodyJson().extractingPath("$.conteudo[1].temas[*].nome").asArray()
+                .containsExactly("Adoração", "Conversão");
         MvcTestResult pagina = listar("size=2&page=1");
         assertThat(pagina).bodyJson().extractingPath("$.conteudo[*].titulo").asArray().containsExactly("Santo");
         assertThat(pagina).bodyJson().extractingPath("$.totalElementos").isEqualTo(3);
@@ -268,16 +268,16 @@ class MusicaApiTest extends AbstractIntegrationTest {
 
     // Regra 5
     @Test
-    void excluirApagaAMusicaEOsVinculosComMomentos() {
+    void excluirApagaAMusicaEOsVinculosComTemas() {
         String id = Ministeriados.campo(Repertorio.cadastrarMusica(mvc, ministerio, """
-                {"titulo": "Ruah", "momentoIds": [%s]}
-                """.formatted(entrada)), "$.id");
+                {"titulo": "Ruah", "temaIds": [%s]}
+                """.formatted(adoracao)), "$.id");
 
         assertThat(mvc.delete().uri("/api/v1/musicas/{id}", id).header(TenantFilter.CABECALHO, ministerio))
                 .hasStatus(HttpStatus.NO_CONTENT);
         assertThat(mvc.get().uri("/api/v1/musicas/{id}", id).header(TenantFilter.CABECALHO, ministerio))
                 .hasStatus(HttpStatus.NOT_FOUND);
-        assertThat(jdbc.queryForObject("select count(*) from musica_momento where musica_id = ?", Integer.class,
+        assertThat(jdbc.queryForObject("select count(*) from musica_tema where musica_id = ?", Integer.class,
                 Long.valueOf(id))).isZero();
     }
 

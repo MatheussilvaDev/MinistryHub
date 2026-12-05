@@ -12,7 +12,7 @@ import com.mathdev.ministryhub.repertorio.domain.Musica;
 
 /**
  * Todas as consultas já vêm filtradas pelo ministério da sessão ({@code @TenantId} em
- * {@link Musica}, {@code MomentoLiturgico} e {@code TomVocalista}); nenhum método recebe
+ * {@link Musica}, {@code Tema} e {@code TomVocalista}); nenhum método recebe
  * {@code ministerioId}.
  *
  * <p>{@code sem_acento} é a função criada na {@code V6} ({@code unaccent} imutável), a mesma do
@@ -21,18 +21,18 @@ import com.mathdev.ministryhub.repertorio.domain.Musica;
 public interface MusicaRepository extends JpaRepository<Musica, Long>, JpaSpecificationExecutor<Musica> {
 
     /**
-     * Uma música com os momentos. Os tons vêm em seguida, por {@link #carregarTons}: buscar as
-     * duas coleções na mesma consulta repetia cada tom uma vez por momento (produto cartesiano).
+     * Uma música com os temas. Os tons vêm em seguida, por {@link #carregarTons}: buscar as
+     * duas coleções na mesma consulta repetia cada tom uma vez por tema (produto cartesiano).
      */
-    @Query("select m from Musica m left join fetch m.momentos where m.id = :id")
-    Optional<Musica> buscarComMomentos(Long id);
+    @Query("select m from Musica m left join fetch m.temas where m.id = :id")
+    Optional<Musica> buscarComTemas(Long id);
 
     /**
-     * Segunda consulta da listagem: os momentos das músicas da página. Como elas já estão na
+     * Segunda consulta da listagem: os temas das músicas da página. Como elas já estão na
      * sessão, o Hibernate preenche a coleção das mesmas instâncias.
      */
-    @Query("select m from Musica m left join fetch m.momentos where m.id in :ids")
-    List<Musica> carregarMomentos(Collection<Long> ids);
+    @Query("select m from Musica m left join fetch m.temas where m.id in :ids")
+    List<Musica> carregarTemas(Collection<Long> ids);
 
     /** Terceira consulta da listagem: os tons por vocalista, com o nome de cada vocalista. */
     @Query("""
@@ -65,7 +65,7 @@ public interface MusicaRepository extends JpaRepository<Musica, Long>, JpaSpecif
             """)
     boolean existeOutraComTituloEArtista(String titulo, String artista, Long id);
 
-    /** Se alguma música deste ministério tem o momento, ativa ou não. É a regra de "momento em uso". */
-    @Query("select count(m) > 0 from Musica m join m.momentos mo where mo.id = :momentoId")
-    boolean existeComMomento(Long momentoId);
+    /** Se alguma música deste ministério tem o tema, ativa ou não. É a regra de "tema em uso". */
+    @Query("select count(m) > 0 from Musica m join m.temas mo where mo.id = :temaId")
+    boolean existeComTema(Long temaId);
 }

@@ -25,7 +25,7 @@ import com.mathdev.ministryhub.support.Repertorio;
  * Caso 11 da spec, o teste de isolamento obrigatório de {@code Escala}, {@code EscalaIntegrante}
  * e {@code EscalaMusica}: o ministério B não lista, não lê, não altera, não publica, não cancela,
  * não exclui e não confirma nada na escala do A, e não usa na própria escala o ministeriado, a
- * função, a música nem o momento do A. Cada tentativa recebe 404 (ou 409, quando o id vem no
+ * função, a música nem o tema do A. Cada tentativa recebe 404 (ou 409, quando o id vem no
  * corpo), e o banco confere que nada mudou.
  */
 @AutoConfigureMockMvc
@@ -42,7 +42,7 @@ class EscalaIsolamentoTest extends AbstractIntegrationTest {
     private String vozDoA;
     private String mariaDoA;
     private String musicaDoA;
-    private String momentoDoA;
+    private String temaDoA;
     private String escalaDoA;
     private String integranteDoA;
     private String vozDoB;
@@ -56,12 +56,12 @@ class EscalaIsolamentoTest extends AbstractIntegrationTest {
         vozDoA = Repertorio.idPorNome(mvc, a, "funcoes", "Voz");
         mariaDoA = Ministeriados.criar(mvc, a, "Maria", Ministeriados.emailUnico("maria"), vozDoA);
         musicaDoA = Repertorio.criarMusica(mvc, a, "Ruah", "Amor e Adoração");
-        momentoDoA = Repertorio.idPorNome(mvc, a, "momentos", "Entrada");
+        temaDoA = Repertorio.idPorNome(mvc, a, "temas", "Adoração");
         escalaDoA = Escalas.criar(mvc, a, "Escala do A", 10);
         integranteDoA = Escalas.adicionarIntegrante(mvc, a, escalaDoA, mariaDoA, vozDoA);
         assertThat(Escalas.definirMusicas(mvc, a, escalaDoA, """
-                [{"musicaId": %s, "momentoId": %s, "vocalistaId": %s}]
-                """.formatted(musicaDoA, momentoDoA, mariaDoA))).hasStatus(HttpStatus.OK);
+                [{"musicaId": %s, "temaId": %s, "vocalistaId": %s}]
+                """.formatted(musicaDoA, temaDoA, mariaDoA))).hasStatus(HttpStatus.OK);
 
         vozDoB = Repertorio.idPorNome(mvc, b, "funcoes", "Voz");
         pauloDoB = Ministeriados.criar(mvc, b, "Paulo", Ministeriados.emailUnico("paulo"), vozDoB);
@@ -129,13 +129,13 @@ class EscalaIsolamentoTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void ministerioBNaoUsaAMusicaNemOMomentoDoA() {
+    void ministerioBNaoUsaAMusicaNemOTemaDoA() {
         assertConflito(Escalas.definirMusicas(mvc, b, escalaDoB, "[{\"musicaId\": %s}]".formatted(musicaDoA)),
                 "Música " + musicaDoA + " não encontrada.");
         String musicaDoB = Repertorio.criarMusica(mvc, b, "Santo", "Shalom");
         assertConflito(Escalas.definirMusicas(mvc, b, escalaDoB, """
-                [{"musicaId": %s, "momentoId": %s}]
-                """.formatted(musicaDoB, momentoDoA)), "Momento " + momentoDoA + " não encontrado.");
+                [{"musicaId": %s, "temaId": %s}]
+                """.formatted(musicaDoB, temaDoA)), "Tema " + temaDoA + " não encontrado.");
         assertConflito(Escalas.definirMusicas(mvc, b, escalaDoB, """
                 [{"musicaId": %s, "vocalistaId": %s}]
                 """.formatted(musicaDoB, mariaDoA)), "O vocalista precisa ser integrante da escala com função de voz.");

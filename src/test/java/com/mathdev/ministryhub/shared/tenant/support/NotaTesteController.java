@@ -29,7 +29,7 @@ public class NotaTesteController {
         this.repositorio = repositorio;
     }
 
-    /** Corpo de entrada: não tem {@code ministerioId}. */
+    /** Corpo de adoracao: não tem {@code ministerioId}. */
     public record SalvarNotaTesteRequest(String texto) {
     }
 

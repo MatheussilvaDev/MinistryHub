@@ -9,5 +9,5 @@ import com.mathdev.ministryhub.repertorio.domain.Tom;
  * busca as entidades e monta a {@code MusicaEscolhida} do domínio.
  */
 public record MusicaSolicitada(
-        Long musicaId, @Nullable Long momentoId, @Nullable Tom tom, @Nullable Long vocalistaId) {
+        Long musicaId, @Nullable Long temaId, @Nullable Tom tom, @Nullable Long vocalistaId) {
 }

@@ -14,18 +14,19 @@ import org.hibernate.annotations.TenantId;
 import com.mathdev.ministryhub.shared.domain.EntidadeAuditavel;
 
 /**
- * Um momento da celebração em que a música é cantada (Entrada, Comunhão, Louvor...).
+ * Um tema de música do repertório (Adoração, Conversão, Marianas...). Até a troca de nomes
+ * (ajustes pós-MVP 1) era o "momento litúrgico".
  *
  * <p>Por ministério, como a {@code Funcao}: cada ministério tem a própria lista, começando pelos
- * {@link MomentosPadrao}, e pode renomear, desativar e criar outros. O nome é único dentro do
+ * {@link TemasPadrao}, e pode renomear, desativar e criar outros. O nome é único dentro do
  * ministério sem diferenciar maiúsculas; a {@code ordem} só serve para ordenar na tela.
  *
- * <p>Momento em uso por alguma música não é excluído, só desativado. Desativado, continua nas
+ * <p>Tema em uso por alguma música não é excluído, só desativado. Desativado, continua nas
  * músicas que já o têm, mas não entra em vínculos novos (regra conferida em {@link Musica}).
  */
 @Entity
-@Table(name = "momento_liturgico")
-public class MomentoLiturgico extends EntidadeAuditavel {
+@Table(name = "tema")
+public class Tema extends EntidadeAuditavel {
 
     public static final int NOME_MIN = 2;
     public static final int NOME_MAX = 60;
@@ -48,19 +49,19 @@ public class MomentoLiturgico extends EntidadeAuditavel {
     @Column(nullable = false)
     private boolean ativo;
 
-    protected MomentoLiturgico() {
+    protected Tema() {
         // Exigido pelo JPA.
     }
 
-    private MomentoLiturgico(String nome, int ordem) {
+    private Tema(String nome, int ordem) {
         this.nome = nomeValido(nome);
         this.ordem = ordemValida(ordem);
         this.ativo = true;
     }
 
-    /** Novo momento, sempre ativo. O ministério é o da sessão do Hibernate ao gravar. */
-    public static MomentoLiturgico criar(String nome, int ordem) {
-        return new MomentoLiturgico(nome, ordem);
+    /** Novo tema, sempre ativo. O ministério é o da sessão do Hibernate ao gravar. */
+    public static Tema criar(String nome, int ordem) {
+        return new Tema(nome, ordem);
     }
 
     /** Troca nome e ordem juntos, como chegam no {@code PUT}. Se um for inválido, nada muda. */
@@ -89,14 +90,14 @@ public class MomentoLiturgico extends EntidadeAuditavel {
         String limpo = nome.strip();
         if (limpo.length() < NOME_MIN || limpo.length() > NOME_MAX) {
             throw new IllegalArgumentException(
-                    "Nome do momento deve ter entre " + NOME_MIN + " e " + NOME_MAX + " caracteres.");
+                    "Nome do tema deve ter entre " + NOME_MIN + " e " + NOME_MAX + " caracteres.");
         }
         return limpo;
     }
 
     private static int ordemValida(int ordem) {
         if (ordem < 0) {
-            throw new IllegalArgumentException("A ordem do momento não pode ser negativa.");
+            throw new IllegalArgumentException("A ordem do tema não pode ser negativa.");
         }
         return ordem;
     }

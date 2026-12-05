@@ -42,7 +42,7 @@ public class MinisterioController {
 
     @Operation(
             summary = "Cria um ministério",
-            description = "Cria o ministério já ativo, com as 6 funções e os 13 momentos litúrgicos padrão. "
+            description = "Cria o ministério já ativo, com as 6 funções e os 8 temas padrão. "
                     + "O id devolvido vai no cabeçalho X-Ministerio-Id das outras rotas.")
     @ApiResponse(responseCode = "201", description = "Ministério criado; o Location aponta para ele.")
     @PostMapping

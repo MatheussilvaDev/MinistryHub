@@ -4,7 +4,7 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mathdev.ministryhub.repertorio.domain.MomentoLiturgico;
+import com.mathdev.ministryhub.repertorio.domain.Tema;
 import com.mathdev.ministryhub.repertorio.domain.Musica;
 import com.mathdev.ministryhub.repertorio.domain.Tom;
 
@@ -17,7 +17,7 @@ import com.mathdev.ministryhub.repertorio.domain.Tom;
  */
 public record MusicaEscolhida(
         Musica musica,
-        @Nullable MomentoLiturgico momento,
+        @Nullable Tema tema,
         @Nullable Tom tom,
         @Nullable Long vocalistaId) {
 
