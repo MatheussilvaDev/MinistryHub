@@ -182,6 +182,18 @@ docker compose --profile app up --build
 - OpenAPI (JSON): http://localhost:8080/v3/api-docs
 - Health check: http://localhost:8080/actuator/health
 
+### Dados de exemplo
+
+Para testar o app sem cadastrar tudo à mão, o perfil `exemplo` carrega os dados do protótipo visual: o ministério **Maranathá (exemplo)** com 10 ministeriados, 8 músicas (uma desativada), temas litúrgicos além dos padrão e 4 escalas a partir do próximo domingo (uma com 5 de 7 confirmados, uma recusa e o aviso de conflito com outro ministério).
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=exemplo
+# ou, em containers:
+SPRING_PROFILES_ACTIVE=exemplo docker compose --profile app up --build
+```
+
+O id do ministério aparece no log (`===== Dados de exemplo =====`): abra o app e informe esse código em "Abrir pelo código". A carga passa pelos serviços, com as mesmas regras da API, e só acontece uma vez; para recomeçar do zero, apague o banco com `docker compose down -v`. Fora do perfil `exemplo` nada é carregado.
+
 ### Testes
 
 ```bash
