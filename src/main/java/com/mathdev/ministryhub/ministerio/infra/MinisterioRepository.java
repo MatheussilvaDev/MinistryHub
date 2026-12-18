@@ -13,4 +13,7 @@ public interface MinisterioRepository extends JpaRepository<Ministerio, Long> {
     /** Só o status, sem carregar a entidade: é a consulta feita a cada requisição por ministério. */
     @Query("select m.status from Ministerio m where m.id = :id")
     Optional<StatusMinisterio> buscarStatus(Long id);
+
+    /** Usada só pela carga de dados de exemplo, para não criar o ministério de exemplo duas vezes. */
+    Optional<Ministerio> findFirstByNomeOrderByIdAsc(String nome);
 }

@@ -72,6 +72,7 @@ docker compose --profile app up --build # banco + aplicação em containers
 ```
 
 - Health: `GET /actuator/health`
+- Dados do protótipo para testar à mão: perfil `exemplo` (`./mvnw spring-boot:run -Dspring-boot.run.profiles=exemplo`), classe `exemplo.DadosDeExemplo`. Carrega pelos serviços, uma vez só; mudou uma regra de cadastro, confira se a carga ainda passa (`DadosDeExemploTest`).
 - Swagger UI: `/swagger-ui.html`
 
 ## Como testar
