@@ -113,8 +113,8 @@ public class DadosDeExemplo implements ApplicationRunner {
         log.info("""
 
                 ===== Dados de exemplo =====
-                Ministério "{}": id {}
-                Abra http://localhost:4200/m/{} ou informe o código {} na tela inicial do app.
+                Ministério "{}": código {}
+                No app, informe o código {} em "Abrir pelo código" (ou abra /m/{}).
                 ============================""", MINISTERIO, id, id, id);
     }
 
