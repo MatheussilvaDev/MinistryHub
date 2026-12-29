@@ -10,7 +10,7 @@ API para coordenadores de ministérios de música organizarem quem serve, em que
 **Estado:** o backend do MVP 1 está completo (ministérios, funções, ministeriados, repertório e escalas). O próximo passo é o frontend Angular, num repositório separado. Login, convites por e-mail e confirmação pelo próprio escalado vêm depois do MVP 1.
 
 > [!WARNING]
-> A API ainda **não tem autenticação**: o login vem depois do MVP 1. Não a exponha na internet sem uma proteção na frente (por exemplo, autenticação básica no proxy).
+> A API ainda **não tem autenticação**: o login vem depois do MVP 1. Não a exponha na internet sem uma proteção na frente (na [publicação](docs/publicacao.md), uma senha de entrada no nginx).
 
 ## O que ela faz
 
@@ -161,6 +161,7 @@ Só `MINISTERIO` e `PESSOA` são globais; todas as outras tabelas têm `minister
 | [0008](docs/adr/0008-spring-boot-4-1.md) | Spring Boot 4.1, já que a linha 3.5 saiu do suporte open source. |
 | [0009](docs/adr/0009-repertorio-sem-letras-e-tom-por-vocalista.md) | Repertório sem letras (só links) e tom por vocalista; `Tom` é um value object. |
 | [0010](docs/adr/0010-escala-agregado-avisos-e-conflito-entre-ministerios.md) | Escala como agregado; avisos calculados; conflito entre ministérios sem expor o outro. |
+| [0011](docs/adr/0011-hospedagem-cloud-run-e-neon.md) | Cloud Run e Neon, com o backend sem endereço público e uma senha de entrada até existir login. |
 
 ## Como rodar
 
@@ -181,6 +182,8 @@ docker compose --profile app up --build
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI (JSON): http://localhost:8080/v3/api-docs
 - Health check: http://localhost:8080/actuator/health
+
+Para pôr o sistema na internet, veja [Publicação](docs/publicacao.md).
 
 ### Dados de exemplo
 
