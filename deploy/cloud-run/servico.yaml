@@ -1,0 +1,56 @@
+# O sistema inteiro num serviço só do Cloud Run: o nginx (container "web") recebe as requisições
+# e repassa /api ao backend por localhost. O backend não tem endereço próprio na internet.
+# O CI troca PROJETO e VERSAO e aplica com `gcloud run services replace`.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ministryhub
+spec:
+  template:
+    metadata:
+      annotations:
+        # O nginx só sobe depois que o backend responde ao health check.
+        run.googleapis.com/container-dependencies: '{"web":["backend"]}'
+        # CPU extra só durante a subida, para encurtar a espera da primeira abertura.
+        run.googleapis.com/startup-cpu-boost: 'true'
+        # No máximo uma instância: limita o gasto e as conexões no banco.
+        autoscaling.knative.dev/maxScale: '1'
+    spec:
+      serviceAccountName: ministryhub-app@PROJETO.iam.gserviceaccount.com
+      containers:
+        - name: web
+          image: southamerica-east1-docker.pkg.dev/PROJETO/ministryhub/web:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: BACKEND_URL
+              value: http://127.0.0.1:8080
+            - name: SENHA_ACESSO
+              valueFrom:
+                secretKeyRef: {name: senha-acesso, key: latest}
+          resources:
+            limits: {cpu: 500m, memory: 256Mi}
+        - name: backend
+          image: southamerica-east1-docker.pkg.dev/PROJETO/ministryhub/backend:VERSAO
+          env:
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef: {name: db-url, key: latest}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: db-usuario, key: latest}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-senha, key: latest}
+            # Sem conexões paradas de reserva: elas acordariam o banco do Neon à toa.
+            - name: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+              value: '0'
+            - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+              value: '5'
+          resources:
+            limits: {cpu: '1', memory: 1Gi}
+          startupProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 90

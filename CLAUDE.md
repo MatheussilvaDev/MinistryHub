@@ -10,7 +10,8 @@ Fonte da verdade:
 - `docs/decisoes.md`: decisões de projeto.
 - `docs/prd/`: PRD do MVP 1.
 - `docs/specs/`: uma spec por etapa, com entregas e critérios de aceite.
-- `docs/adr/`: decisões de arquitetura (contexto, decisão, alternativas, consequências), 0001 a 0010.
+- `docs/adr/`: decisões de arquitetura (contexto, decisão, alternativas, consequências), 0001 a 0011.
+- `docs/publicacao.md`: como o sistema vai para o ar (Cloud Run, Neon, senha de entrada, backup).
 - `docs/http/ministryhub.http`: o fluxo do README em requisições prontas (IntelliJ e VS Code).
 
 ## Stack

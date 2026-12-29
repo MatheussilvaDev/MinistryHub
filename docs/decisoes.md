@@ -171,7 +171,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
   8. documentação;
   9. frontend Angular (repositório separado; spec em [`specs/etapa-9-frontend.md`](specs/etapa-9-frontend.md)).
 - Etapas 1 a 7 entregues em 04/12/2026 (PRs #3 a #9); a 8 fecha o backend do MVP 1.
-- ADRs em `docs/adr/` (0001 a 0010).
+- ADRs em `docs/adr/` (0001 a 0011).
 - O Matheus revisa linha a linha o núcleo Java.
 
 ## 11. Pendências e adiados
@@ -181,7 +181,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
 - **Confirmação pelo próprio escalado** [Adiado, pós-MVP 1]: por link ou app.
 - **Agenda** [Adiado, pós-MVP 1]: link `.ics`, sem OAuth.
 - **Frontend** [Decidido]: grupo 5 aprovado em 04/12/2026 (Angular 22, Material, mobile-first); escopo das telas na [spec da etapa 9](specs/etapa-9-frontend.md).
-- **Hospedagem** [Pendente]: decidir antes do primeiro deploy (cenários na seção 12). Até o login, não expor a API sem proteção na frente.
+- **Hospedagem** [Decidido em 29/12/2026]: Cloud Run e Neon como teste, com senha de entrada até o login; Railway depois ([ADR 0011](adr/0011-hospedagem-cloud-run-e-neon.md), passos em [`publicacao.md`](publicacao.md)).
 
 ---
 
@@ -212,7 +212,7 @@ Prefixo `/api/v1`. Rotas por ministério exigem `X-Ministerio-Id`. Lista complet
 
 **Geração de 2ª e 3ª voz** [Adiado, pós-MVP 2]: transcrever a melodia (pYIN ou Basic Pitch), cifra alinhada ao tempo, vozes por regras de harmonia escolhidas por programação dinâmica; entrega em MIDI, partitura e guia sintetizado.
 
-**Hospedagem e custo** [Pendente]:
+**Hospedagem e custo do MinistryAudio** [Pendente] (a do MinistryHub está no ADR 0011):
 - Custo zero: VM gratuita da Oracle, Neon (PostgreSQL) e R2.
 - Mais tranquilo: API no Railway ou Fly.io (~US$ 5–10/mês), Neon, R2 e worker no PC ou no Replicate.
 - Upload só pelo coordenador no começo; aberto a todos depois do login, com limites e retenção.
